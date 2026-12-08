@@ -1,0 +1,279 @@
+# Sehati Beads — Dokumen Desain Website
+
+Tanggal: 2026-12-07
+Status: draf, menunggu persetujuan pemilik
+
+Penanda di dokumen ini:
+- **[Keputusan pemilik]**: diputuskan oleh pemilik (pasangan pendiri Sehati Beads).
+- **[Usulan Claude]**: keputusan teknis atau desain dari Claude. Boleh ditolak pemilik.
+- **[Menunggu data]**: bergantung pada data yang belum diukur atau difoto.
+
+---
+
+## 1. Maksud dan alasan
+
+Sehati Beads adalah brand gelang manik-manik baru milik sepasang kekasih. Mereka membangunnya untuk menumbuhkan usaha dan hubungan mereka. Pacar pemilik sudah pernah berjualan gelang dan bisa merakitnya sendiri.
+
+Gelang manik di pasaran Indonesia sudah umum. Pembeda Sehati Beads adalah **pengalamannya**:
+
+1. Customer **merakit gelangnya sendiri** di website, manik demi manik. Toko gelang custom lain cuma menerima foto contoh lewat chat. Fitur ini tidak bisa dibuat di Shopee atau marketplace lain.
+2. Customer bisa memesan **kartu packaging custom** dengan foto sendiri, misalnya foto couple. Gelang langsung tampil tergantung di kartu itu.
+3. Tampilannya cantik dan elegan, dan mendorong pembeli (terutama perempuan muda Indonesia yang mudah FOMO) untuk membagikan hasilnya.
+
+Tujuan bisnis: website ini menjadi alasan orang memilih Sehati Beads, bukan sekadar katalog.
+
+## 2. Siapa pembelinya
+
+**[Keputusan pemilik]** Ada tiga tipe pembeli, dan ketiganya wajib dilayani:
+
+| Tipe | Yang dia mau | Jalur |
+|---|---|---|
+| Pembeli cepat | "Aku mau yang kayak gitu." | Koleksi siap pakai, beli apa adanya |
+| Pembeli kreatif | "Aku mau versi aku." | Remix koleksi, atau rakit sendiri |
+| Pembeli couple | Gelang serasi untuk berdua, sering sebagai hadiah | Jalur couple |
+
+Pemilik setuju bahwa pembeli FOMO biasanya mulai dari "aku mau yang kayak gitu", baru kemudian ingin sedikit beda.
+
+Hampir semua pembeli datang dari HP, lewat link di Instagram atau TikTok. **Desain wajib mobile-first.**
+
+## 3. Tujuan, bukan tujuan, dan anti-tujuan
+
+**Tujuan**
+- Customer bisa mendapat gelang yang ia mau tanpa membuang waktu. Yang ingin cepat selesai dalam beberapa tap. Yang kreatif bebas berlama-lama.
+- Customer selalu melihat gelangnya utuh di layar sejak awal, bukan membayangkannya.
+- Manik di layar terlihat nyata karena memakai foto manik asli, bukan render 3D atau gambar AI.
+- Setiap pesanan sampai ke admin lengkap dengan urutan manik dan foto kartu yang siap dicetak.
+- Hasil desain mudah dibagikan (PNG untuk story).
+
+**Bukan tujuan (fase ini)**
+- Payment gateway dan checkout otomatis. Pembayaran lewat WhatsApp (QRIS/transfer manual). Kode disiapkan supaya bisa ditambah nanti.
+- Perhitungan ongkir otomatis. Ongkir dihitung admin di WhatsApp.
+- Akun customer, login, dan riwayat pesanan.
+- Model 3D.
+- Video yang dibuat khusus per pesanan.
+
+**Anti-tujuan (gagal walau secara teknis jalan)**
+- Customer harus tap puluhan kali untuk mendapat satu gelang penuh.
+- Customer mulai dari gelang kosong dan bingung harus mulai dari mana.
+- Website berat atau patah-patah di HP kelas menengah ke bawah.
+- Tampilan ramai dan norak. Pemilik secara eksplisit menolak versi yang "terlalu rame".
+- Gelang di layar terlihat palsu atau seperti AI.
+- Foto pribadi customer (foto couple) bisa dilihat orang lain.
+
+## 4. Batasan
+
+- **Data produk belum ada.** **[Menunggu data]** Ukuran manik (diameter/lebar mm), panjang tali, daftar jenis manik dan hiasan, stok, dan harga belum diukur. Website harus dibangun supaya semua ini cukup diisi sebagai data, tanpa mengubah kode. Isi sementara memakai data contoh.
+- **Foto manik** akan diberikan pemilik di `assets/beads/`. Panduan foto ada di bagian 9.
+- **Budget kecil.** Pakai layanan berpaket gratis. Biaya pasti cuma domain.
+- **Lisensi.** Elemen Canva tidak boleh diambil untuk website. Semua ornamen cross-stitch digambar ulang lewat kode.
+- **Link WhatsApp (`wa.me`) cuma bisa mengisi teks**, tidak bisa melampirkan gambar atau file. Desain dikirim sebagai kode dan link.
+- **Privasi.** Foto yang diunggah customer adalah data pribadi.
+
+## 5. Pendekatan yang dipertimbangkan
+
+| # | Pendekatan | Untung | Rugi | Status |
+|---|---|---|---|---|
+| 1 | Website custom: Next.js, Supabase (database dan penyimpanan file), hosting Vercel | Editor manik, kartu foto, kode desain, dan lembar produksi bisa dibuat persis sesuai alur. Tampilan dan animasi dikontrol penuh. Paket gratis cukup untuk awal. | Waktu bangun paling lama | **Dipilih** |
+| 2 | Website statis tanpa database | Paling cepat jadi | Tidak bisa menyimpan desain dengan kode, membuat link desain untuk admin, atau menyimpan foto kartu. Inti alur hilang. | Dicoret |
+| 3 | Shopify/WordPress dengan plugin custom | Toko dan pembayaran langsung tersedia | Biaya bulanan. Plugin cuma mendukung pilihan varian, tidak bisa rakit manik satu per satu atau gelang di kartu foto. Pembeda hilang. | Dicoret |
+
+**[Usulan Claude]** Pemilik menyerahkan semua keputusan teknis ke Claude ("gue tinggal ngarahin"). Pendekatan 1 adalah pilihan Claude.
+
+## 6. Identitas visual
+
+**[Keputusan pemilik]** Minimalis dan elegan. Versi yang penuh ornamen ditolak.
+
+- **Latar:** putih bersih, banyak ruang kosong.
+- **Tipografi [Usulan Claude, disetujui lewat mockup]:** judul memakai serif elegan (Cormorant Garamond), dengan kata "Beads" miring dan berwarna pink. Teks UI memakai sans bulat (Quicksand). Label kecil memakai huruf kapital dengan spasi lebar.
+- **Warna [Usulan Claude]:** teks utama cokelat tua keunguan `#4A3A3E`, aksen pink `#E39AAE`, jahitan muda `#F7C3D3`, jahitan tua `#EE8DB0`, latar lembut `#FFF9FA`.
+- **Cross-stitch [Keputusan pemilik]:** mengikuti referensi pemilik, yaitu sulur spiral, pita, dan bintang kecil dari jahitan "×" halus dalam dua tingkat pink. Digambar lewat kode di atas grid. Titik-titik disampel dari path SVG lalu dibulatkan ke grid, dan tiap titik digambar sebagai "×".
+- **Pita cross-stitch sebagai simbol brand [Keputusan pemilik, atas rekomendasi Claude]:**
+  - Di beranda, cuma ada pita di atas judul. Tidak ada ornamen lain.
+  - Pita yang sama dipakai di logo, kartu packaging, favicon, dan layar "Desain siap".
+- **Sulur [Usulan Claude]:** dipakai cuma sebagai pemisah antar bagian di halaman bawah (misalnya antara "Koleksi" dan "Cara kerja"), tidak di layar pembuka.
+- **Animasi jahit [Usulan Claude, ditunjukkan di mockup]:** ornamen muncul jahitan demi jahitan seperti sedang dijahit. Animasi lain (manik masuk ke tali, transisi antar langkah) memakai GSAP. Animasi tidak boleh membuat HP lambat dan harus menghormati `prefers-reduced-motion`.
+- **Manik:** memakai foto PNG asli dengan latar transparan, disusun melingkar. Tiap manik diberi rotasi acak kecil dan bayangan halus supaya tidak terlihat copy-paste.
+
+## 7. Struktur situs dan alur
+
+### 7.1 Beranda
+
+```
+        (pita cross-stitch)
+        HANDMADE WITH LOVE
+          Sehati Beads
+        (contoh gelang melingkar)
+
+  [ Koleksi ]  [ Rakit gelangmu ]  [ Couple ]
+```
+
+**[Keputusan pemilik]** Ada tiga pintu: Koleksi, Rakit, dan Couple. Di bawahnya (di-scroll) ada contoh koleksi, cara kerja singkat, dan contoh kartu foto. Antar bagian dipisah sulur cross-stitch.
+
+### 7.2 Koleksi siap pakai
+
+- Daftar gelang buatan Sehati Beads. Tiap item berisi foto/preview, nama, dan harga.
+- Di halaman detail ada dua tombol:
+  - **"Beli apa adanya"**: langsung ke langkah kartu packaging (7.6).
+  - **"Remix desain ini"**: masuk ke editor (7.4) dengan gelang sudah terisi desain itu.
+
+### 7.3 Rakit: tiga pintu masuk ke satu editor
+
+**[Usulan Claude, disetujui pemilik]** Editor tidak pernah dimulai dari gelang kosong.
+
+| Pintu | Isinya | Perkiraan tap sampai gelang jadi |
+|---|---|---|
+| **Mulai dari inspirasi** (tombol utama) | Pilih desain dari koleksi, lalu masuk editor dengan desain itu | 3–6 |
+| **Bantu aku pilih** | Tiga pertanyaan singkat: vibe (kalem / ceria / couple), warna favorit, nama atau inisial (opsional). Lalu tampil 3 usulan gelang, pilih satu, dan masuk editor. | 5–8 |
+| **Rakit dari nol** | Pilih tali dan ukuran, pilih warna dan pola untuk manik dasar, lalu masuk editor | 8–20 |
+
+Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingkar pergelangan**. Kalau desain asalnya sudah punya tali, nilainya terisi otomatis dan bisa diganti.
+- **[Keputusan pemilik]** Pilihan tali minimal: tali senar dan tali benang, ditambah jenis lain sesuai stok. **[Menunggu data]**
+- **[Usulan Claude]** Lingkar pergelangan dipilih dari chip (14–18 cm, ditambah "ukuran lain"). Ada panduan "cara ukur pakai benang".
+
+### 7.4 Editor: dua lapis
+
+**[Usulan Claude, pemilik menyetujui arah ini]** Gelang terdiri dari dua lapis.
+
+**Lapis 1: manik dasar (pengisi).** Manik kecil berjumlah puluhan.
+- Tombol **"Isi pola"**: pilih 2–4 warna, lalu pilih pola. Gelang penuh seketika.
+- Pola yang ditunjukkan di mockup: Selang-seling (A B A B), Blok (AAAA BBBB), Gradasi, Acak, Fokus tengah.
+- Pola **opsional**. Customer tetap bisa tap manik dasar satu per satu untuk menambah atau mengganti.
+
+**Lapis 2: hiasan (bagian kreatif).** Contohnya ikan, huruf, hati, charm, dan manik besar. **[Menunggu data: daftar lengkap dan jumlah jenisnya]**
+- Customer menaruh hiasan di posisi mana pun. Tap hiasan, lalu tap titik di gelang. Manik dasar di sekitarnya otomatis bergeser.
+- **Huruf:** ketik nama atau kata, dan hurufnya masuk berurutan sebagai satu kelompok yang bisa digeser.
+- Hiasan yang sudah terpasang bisa dipindah atau dihapus.
+
+**Panjang gelang.** Karena ukuran hiasan berbeda dari manik dasar, gelang dihitung dari **panjang**, bukan jumlah manik. Contoh tampilan: "terisi 14,2 / 16 cm". Setiap jenis manik dan hiasan wajib punya lebar (mm) di data. **[Menunggu data]**
+
+**Aturan panjang [Usulan Claude]:**
+- Panjang target = lingkar pergelangan + **kelonggaran per jenis tali**. Kelonggaran disimpan sebagai data tiap tali, karena tali elastis dan tali benang yang diikat butuh kelonggaran berbeda. **[Menunggu data: nilai kelonggaran dari pengalaman pacar pemilik]**
+- Customer baru bisa lanjut kalau panjang terisi berada dalam batas toleransi target. Toleransi juga disimpan sebagai data, dengan nilai awal ±3 mm.
+- Kalau hiasan membuat gelang melebihi panjang, manik dasar dikurangi otomatis. Kalau gelang tetap terlalu panjang meski manik dasar sudah habis, tampil peringatan dan hiasan terakhir tidak bisa ditambahkan.
+- Saat ukuran pergelangan diganti (termasuk "Beli apa adanya" dan Remix), **hanya manik dasar** yang ditambah atau dikurangi mengikuti polanya. Posisi hiasan relatif tetap.
+
+**Stok [Usulan Claude]:**
+- Setiap jenis manik dan hiasan punya status "tersedia" atau "habis". Yang habis tetap tampil dalam keadaan abu-abu dengan label "habis" dan tidak bisa dipilih. Desain koleksi yang memakai manik habis ditandai "sementara habis".
+- Stok **tidak** berkurang otomatis, karena pesanan baru pasti setelah dikonfirmasi di WhatsApp. Admin mengubah status secara manual.
+
+**Alat lain:** Undo, Kosongkan, dan indikator panjang. Preview gelang selalu terlihat di bagian atas layar HP, dan baki pilihan manik ada di bawah.
+
+### 7.5 Jalur couple
+
+**[Keputusan pemilik: opsi A]** Satu orang merakit dua gelang.
+1. Rakit gelang pertama di editor yang sama (lewat salah satu dari tiga pintu).
+2. Tombol **"Buat pasangannya"** menyalin desain dengan warna ditukar. Contohnya pink-putih menjadi putih-pink. Kelompok huruf bisa diganti, misalnya ke inisial pasangan.
+3. Gelang kedua bisa diedit bebas di editor.
+4. Kartu packaging berisi **dua gelang** pada satu kartu foto.
+
+Ukuran pergelangan diisi terpisah untuk tiap gelang.
+
+### 7.6 Kartu packaging
+
+**[Keputusan pemilik]** Gelang dijual tergantung pada kartu. Customer bisa memilih kartu custom dengan foto sendiri.
+- Pilihan: **Kartu biasa** (desain Sehati Beads dengan pita) atau **Kartu foto**.
+- Untuk kartu foto: unggah foto (PNG/JPG) dan isi teks pendek opsional, misalnya "Raka & Nara".
+- **Preview langsung:** gelang (atau dua gelang untuk couple) tampil tergantung di kartu, persis seperti yang akan diterima.
+- **[Usulan Claude]** Foto di-crop di dalam bingkai kartu, dengan geser dan zoom sederhana. Ukuran file dibatasi dan foto dikompres di HP sebelum diunggah. Foto beresolusi asli tetap disimpan untuk dicetak.
+- **[Menunggu data]** Ukuran kartu fisik dan posisi lubang gantungan. Pemilik sudah punya printer.
+
+### 7.7 Video AI "sedang dikemas"
+
+**[Keputusan pemilik: opsi A]**
+- Satu video umum untuk semua customer: tangan mengambil gelang lalu memasukkannya ke plastik bening dengan bagian depan transparan.
+- **Video dibuat pemilik di tool AI video**, bukan oleh kode. Website cuma memutarnya.
+- Diputar otomatis tanpa suara, 5–8 detik, dengan tombol "lewati". Teks: "Gelangmu sedang dikemas dengan cinta…".
+- **[Usulan Claude]** Video dikompres untuk HP (MP4/WebM pendek) dan dimuat lebih dulu saat customer berada di langkah kartu.
+- **[Usulan Claude]** Video diputar setelah langkah kartu, sebelum "Desainmu siap!". Karena keranjang bisa berisi beberapa item, video diputar penuh cuma untuk item pertama dalam satu kunjungan. Untuk item berikutnya, cuma ada transisi singkat dengan animasi jahit pita.
+
+### 7.8 Desain siap, keranjang, dan pesan
+
+**[Keputusan pemilik]** Satu pesanan bisa berisi lebih dari satu gelang. Pacar pemilik sudah sering mendapat pembeli yang membeli beberapa gelang sekaligus.
+
+Istilah:
+- **Item** adalah satu desain di kartunya sendiri. Bisa berupa gelang koleksi (apa adanya atau remix), gelang custom, atau satu paket couple (dua gelang di satu kartu).
+- **Pesanan** adalah kumpulan item yang dikirim bersama ke WhatsApp.
+
+Alur:
+1. Setelah langkah kartu, item disimpan ke database dengan **kode desain** unik (format contoh `SB-0421`) dan masuk keranjang.
+2. Layar **"Desainmu siap!"** berisi pita, kode desain, gambar gelang di kartu, dan rincian (tali, ukuran, hiasan, kartu). Ada tombol **"Download PNG"**: gambar gelang di kartu dengan pita dan nama brand, siap untuk story IG.
+3. Dari layar itu ada dua pilihan: **"Tambah gelang lagi"** (kembali ke beranda) atau **"Lihat keranjang"**.
+4. **Keranjang** menampilkan semua item dengan gambar kecil, rincian, dan harga per item. Item bisa dihapus atau diedit (membuka editor dengan desain itu). Total harga tampil kalau data harga sudah ada. Sebelum itu tampil "harga dikonfirmasi admin".
+5. Tombol **"Pesan via WhatsApp"** membuat **pesanan** dengan kode sendiri (format contoh `PS-0107`), lalu membuka WhatsApp ke nomor admin dengan teks otomatis:
+   ```
+   Halo Sehati Beads! Aku mau pesan PS-0107 (3 item)
+   1. SB-0421 · Custom · 16 cm · kartu foto
+   2. SB-0422 · Koleksi "Peony" · 15 cm · kartu biasa
+   3. SB-0423 · Couple · 16 & 18 cm · kartu foto
+   Total: Rp …
+   Lihat pesanan: <domain>/p/<id-acak>
+   ```
+6. Pembayaran dan ongkir diurus admin di WhatsApp (QRIS/transfer).
+
+**[Usulan Claude]** Isi keranjang disimpan di browser customer, jadi tetap ada kalau halaman ditutup lalu dibuka lagi di HP yang sama. Desain dan foto kartu sudah tersimpan di database sejak langkah 1.
+
+### 7.9 Halaman pesanan dan lembar produksi (untuk admin)
+
+**[Usulan Claude]** Link di pesan WhatsApp membuka halaman pesanan.
+- Untuk umum, halaman itu menampilkan preview semua gelang **tanpa foto kartu**.
+- Admin yang sedang login melihat **satu lembar produksi per item**, plus ringkasan pesanan di atas (jumlah item dan total kebutuhan tiap jenis manik untuk seluruh pesanan). Isi lembar produksi tiap item:
+  - gambar gelang dan kartu;
+  - **urutan manik bernomor** dari 1 sampai akhir, dengan nama dan foto tiap manik;
+  - jumlah per jenis manik (daftar ambil stok);
+  - tali dan ukuran;
+  - **foto kartu resolusi penuh** dengan tombol unduh atau cetak.
+- Lembar produksi rapi saat dicetak di kertas A4.
+- Untuk couple, satu halaman berisi dua gelang.
+
+### 7.10 Pengelolaan data oleh pemilik
+
+**[Usulan Claude]** Fase awal tidak punya panel admin khusus. Katalog manik, hiasan, tali, dan koleksi disimpan sebagai data di Supabase dan diisi lewat dashboard Supabase atau file data. Kalau nanti dibutuhkan, panel admin sederhana bisa ditambah.
+
+## 8. Privasi dan keamanan
+
+- Link pesanan memakai ID acak yang panjang dan susah ditebak, bukan nomor urut. Kode `SB-xxxx` dan `PS-xxxx` cuma untuk komunikasi.
+- Foto kartu disimpan di bucket **privat**. Foto hanya bisa diakses admin yang login atau lewat link bertanda tangan (signed URL) yang berlaku sementara.
+- Halaman pesanan publik tidak pernah menampilkan foto kartu customer.
+- Unggahan dibatasi pada tipe gambar dan ukuran maksimum.
+
+**Status dan masa simpan [Usulan Claude]:**
+- Setiap desain punya status `draf`, `dipesan`, atau `selesai`. Desain otomatis menjadi `dipesan` saat masuk ke pesanan lewat tombol "Pesan via WhatsApp". Admin menandai seluruh pesanan sebagai `selesai` dengan satu tombol di halaman pesanan.
+- Foto kartu disimpan dalam resolusi cukup untuk dicetak, dengan sisi terpanjang maksimum 2500 px, bukan file asli mentah.
+- Desain berstatus `draf` beserta fotonya **dihapus otomatis setelah 30 hari**. Desain `selesai` dihapus fotonya 90 hari setelah selesai, sedangkan data desainnya tetap disimpan. Pembersihan berjalan lewat tugas terjadwal harian.
+- Admin dan halaman 7.10 perlu satu aksi kecil: mengubah status desain dan status stok.
+
+## 9. Data yang ditunggu dari pemilik
+
+**[Menunggu data]** Diserahkan setelah alur disetujui.
+
+1. **Foto manik dan hiasan**, satu biji per jenis, diletakkan di `assets/beads/`:
+   - Cahaya sama untuk semua foto (cahaya jendela siang hari, tanpa flash).
+   - Kamera tegak lurus dari atas, latar polos kontras, dan jarak kamera sama untuk semua foto. Lebih baik ada penggaris di foto.
+   - Hiasan berbentuk (ikan, huruf) difoto dalam posisi tegak/standar.
+   - **[Usulan Claude]** Pemilik cukup menyerahkan foto mentah. Penghapusan latar, crop, dan penyamaan skala (mm ke piksel, memakai penggaris dan ukuran di data) dikerjakan lewat skrip pengolahan aset yang menjadi bagian dari pekerjaan builder. Hasilnya dicek pemilik.
+2. **Data per jenis:** nama, kategori (dasar/hiasan), lebar atau diameter (mm), bahan, harga, dan stok.
+3. **Tali:** jenis, warna, dan foto sepotong tali.
+4. **Kartu:** ukuran fisik, posisi lubang, dan desain kartu biasa.
+5. **Koleksi siap pakai:** daftar desain awal beserta nama dan harga.
+6. **Video AI** "dikemas" (satu file).
+7. **Nomor WhatsApp admin**, dan nama domain kalau sudah dipilih.
+8. **Aturan harga.** Pemilik menundanya. Saat mockup, pemilik ditanya pilihan antara harga per manik atau harga paket ditambah biaya hiasan, dan belum memilih.
+
+## 10. Keputusan untuk builder
+
+- Struktur kode dan pembagian komponen.
+- Cara menggambar gelang (DOM/CSS atau Canvas), asalkan ringan di HP, foto manik tajam, dan PNG bisa diekspor.
+- Algoritma penempatan manik di lingkaran berdasarkan lebar masing-masing.
+- Detail logika "tukar warna" untuk pasangan couple.
+- Isi persis pertanyaan "Bantu aku pilih" dan cara membuat 3 usulan.
+- Skema database detail, mengikuti kebutuhan bagian 7.8–7.10 dan 8 (pesanan berisi banyak item, item berisi satu atau dua gelang).
+- Cara admin login (cukup satu akun admin).
+- Memakai data contoh sampai data asli tersedia.
+
+## 11. Referensi mockup
+
+Mockup yang ditunjukkan ke pemilik selama diskusi tersimpan di `.superpowers/brainstorm/319-1796641616/content/`:
+- `visual-style-v5.html`: tiga versi minimalis. Pemilik memilih opsi "pita saja".
+- `visual-style-v3.html`: ornamen lengkap mengikuti referensi pemilik. Ditolak sebagai tampilan beranda karena terlalu ramai, tapi gaya jahitannya disetujui.
+- `alur-v1.html`: enam layar HP dari beranda sampai pesan via WhatsApp. Ini dibuat sebelum jalur couple dan tiga pintu ditambahkan.
+- `isi-pola.html`: demo interaktif "Isi pola".
