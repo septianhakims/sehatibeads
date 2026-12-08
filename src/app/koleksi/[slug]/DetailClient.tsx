@@ -19,22 +19,26 @@ export default function DetailClient({ design, catalog = getCatalog() }: { desig
   const router = useRouter();
   const params = useSearchParams();
   const dispatch = useBuilder(s => s.dispatch);
-  const [choice, setChoice] = useState<CordChoice>({ cordId: design.strand.cordId, wristCm: design.strand.wristCm });
+  const couple = params.get('mode') === 'couple';
+  const fromDesign: CordChoice = { cordId: design.strand.cordId, wristCm: design.strand.wristCm };
+  const [choice, setChoice] = useState<CordChoice>(fromDesign);
+  const [choice2, setChoice2] = useState<CordChoice>(fromDesign); // Gelang 2 (couple)
 
-  const soldOut = hasUnavailableBead(design.strand, catalog) || !catalog.cords.find(c => c.id === choice.cordId)?.available;
+  const cordOk = (c: CordChoice) => !!catalog.cords.find(k => k.id === c.cordId)?.available;
+  const soldOut = hasUnavailableBead(design.strand, catalog) || !cordOk(choice) || (couple && !cordOk(choice2));
 
   function begin(to: string, withPartner = false) {
     const { cordId, wristCm } = choice;
     if (cordId === undefined || wristCm === undefined) return;
-    dispatch({
-      type: 'start',
-      mode: params.get('mode') === 'couple' ? 'couple' : 'single',
-      strand: design.strand,
-      source: { kind: 'koleksi', slug: design.slug },
-    });
+    dispatch({ type: 'start', mode: couple ? 'couple' : 'single', strand: design.strand, source: { kind: 'koleksi', slug: design.slug } });
     if (cordId !== design.strand.cordId) dispatch({ type: 'setCord', cordId });
     if (wristCm !== design.strand.wristCm) dispatch({ type: 'setWrist', wristCm });
-    if (withPartner && params.get('mode') === 'couple') dispatch({ type: 'makePartner' });
+    if (withPartner && couple) {
+      dispatch({ type: 'makePartner' }); // gelang aktif jadi Gelang 2
+      const partner = useBuilder.getState().strands[1];
+      if (partner && choice2.cordId !== undefined && choice2.cordId !== partner.cordId) dispatch({ type: 'setCord', cordId: choice2.cordId });
+      if (partner && choice2.wristCm !== undefined && choice2.wristCm !== partner.wristCm) dispatch({ type: 'setWrist', wristCm: choice2.wristCm });
+    }
     router.push(to);
   }
 
@@ -52,7 +56,20 @@ export default function DetailClient({ design, catalog = getCatalog() }: { desig
           </p>
           {soldOut && <p className="text-sm font-semibold text-ink/60">sementara habis</p>}
         </div>
-        <CordPicker value={choice} onChange={setChoice} catalog={catalog} />
+        {couple ? (
+          <>
+            <section aria-labelledby="detail-gelang-1" className="flex flex-col gap-3">
+              <h2 id="detail-gelang-1" className="font-serif text-3xl font-semibold text-ink">Gelang 1</h2>
+              <CordPicker value={choice} onChange={setChoice} catalog={catalog} />
+            </section>
+            <section aria-labelledby="detail-gelang-2" className="flex flex-col gap-3">
+              <h2 id="detail-gelang-2" className="font-serif text-3xl font-semibold text-ink">Gelang 2</h2>
+              <CordPicker value={choice2} onChange={setChoice2} catalog={catalog} />
+            </section>
+          </>
+        ) : (
+          <CordPicker value={choice} onChange={setChoice} catalog={catalog} />
+        )}
         <div className="flex flex-col gap-3">
           <button type="button" disabled={soldOut} onClick={() => begin('/kartu', true)} className={primary}>Beli apa adanya</button>
           <button type="button" disabled={soldOut} onClick={() => begin('/rakit/editor')} className={outline}>Remix desain ini</button>

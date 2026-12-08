@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { hasUnavailableBead } from '@/catalog/availability';
+import { lengthStatus } from '@/bracelet/length';
 import { initialState } from '@/builder/reducer';
 import { useBuilder } from '@/builder/store';
 import KoleksiClient from './KoleksiClient';
@@ -136,4 +137,27 @@ test('mode=couple: Beli apa adanya membuat pasangan lalu ke /kartu', async () =>
   await user.click(screen.getByRole('button', { name: 'Beli apa adanya' }));
   expect(useBuilder.getState().strands).toHaveLength(2);
   expect(push).toHaveBeenCalledWith('/kartu');
+});
+
+test('mode=couple: ukuran Gelang 2 diatur terpisah sebelum Beli apa adanya', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('mode=couple');
+  render(<DetailClient design={design('peony')} />);
+  const g1 = within(screen.getByRole('region', { name: 'Gelang 1' }));
+  const g2 = within(screen.getByRole('region', { name: 'Gelang 2' }));
+  expect(g2.getByRole('button', { name: '16 cm' })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(g2.getByRole('button', { name: '18 cm' }));
+  expect(g1.getByRole('button', { name: '16 cm' })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(screen.getByRole('button', { name: 'Beli apa adanya' }));
+  const s = useBuilder.getState();
+  expect(s.strands).toHaveLength(2);
+  expect(s.strands[0].wristCm).toBe(16);
+  expect(s.strands[1].wristCm).toBe(18);
+  expect(lengthStatus(s.strands[1], catalog).state).toBe('pas');
+  expect(push).toHaveBeenCalledWith('/kartu');
+});
+
+test('tanpa mode couple hanya ada satu pilihan tali', () => {
+  render(<DetailClient design={design('peony')} />);
+  expect(screen.queryByRole('region', { name: 'Gelang 2' })).not.toBeInTheDocument();
 });
