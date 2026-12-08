@@ -1,24 +1,35 @@
 import Link from 'next/link';
 import BraceletView from '@/components/BraceletView';
-import { hasUnavailableBead } from '@/catalog/availability';
+import CollectionLabel, { CoupleChip } from '@/components/CollectionLabel';
+import { designUnavailable } from '@/catalog/availability';
 import type { Catalog, CollectionDesign } from '@/catalog';
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
-export default function CollectionCard({ design, catalog, href }: { design: CollectionDesign; catalog: Catalog; href?: string }) {
-  const soldOut = hasUnavailableBead(design.strand, catalog);
+export default function CollectionCard({ design, catalog }: { design: CollectionDesign; catalog: Catalog }) {
+  const soldOut = designUnavailable(design, catalog);
+  const cover = design.photos[0];
   return (
-    <Link
-      href={href ?? `/koleksi/${design.slug}`}
-      className="flex flex-col items-center gap-2 rounded-2xl bg-soft px-4 py-5 text-center"
-    >
-      <BraceletView strand={design.strand} catalog={catalog} size={120} decorative />
+    <Link href={`/koleksi/${design.slug}`} className="flex flex-col gap-2 overflow-hidden rounded-2xl bg-soft pb-4">
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- foto katalog statis dari /public; ukuran asli belum diketahui, next/image tidak perlu
+        <img src={cover} alt={design.name} className="aspect-[4/5] w-full object-cover" />
+      ) : (
+        <div className="flex aspect-[4/5] w-full items-center justify-center">
+          <BraceletView strand={design.strand} catalog={catalog} size={160} decorative />
+        </div>
+      )}
       {/* Spasi {' '} memisahkan teks di nama tautan; di kolom flex spasi ini tidak tampil. */}
-      <span className="font-serif text-2xl font-semibold text-ink">{design.name}</span>{' '}
-      <span className="text-sm text-ink/70">{design.description}</span>{' '}
-      {soldOut && <><span className="rounded-full bg-ink/5 px-3 py-0.5 text-xs font-semibold text-ink/60">sementara habis</span>{' '}</>}
-      <span className="text-sm font-semibold text-ink">
-        {design.priceIdr === null ? 'harga dikonfirmasi admin' : `Rp ${rupiah.format(design.priceIdr)}`}
+      <span className="flex flex-col items-start gap-1 px-4">
+        <span className="flex items-center gap-2">
+          <CollectionLabel />{' '}
+          {design.partner && <CoupleChip />}
+        </span>{' '}
+        <span className="font-serif text-2xl font-semibold text-ink">{design.name}</span>{' '}
+        {soldOut && <><span className="rounded-full bg-ink/5 px-3 py-0.5 text-xs font-semibold text-ink/60">sementara habis</span>{' '}</>}
+        <span className="text-sm font-semibold text-ink">
+          {design.priceIdr === null ? 'harga dikonfirmasi admin' : `Rp ${rupiah.format(design.priceIdr)}`}
+        </span>
       </span>
     </Link>
   );

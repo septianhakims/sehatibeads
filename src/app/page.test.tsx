@@ -28,11 +28,11 @@ test('kartu koleksi menaut ke halaman koleksi', () => {
   render(<Home />);
   expect(screen.getByRole('link', { name: /Peony/ })).toHaveAttribute('href', '/koleksi/peony');
 });
-test('nama tautan kartu koleksi = nama, deskripsi, harga (gelang dekoratif)', () => {
+test('nama tautan kartu koleksi = label, nama, harga (gelang dekoratif)', () => {
   const catalog = getCatalog();
   const peony = catalog.collections.find(c => c.slug === 'peony')!;
   render(<CollectionCard design={peony} catalog={catalog} />);
-  expect(screen.getByRole('link')).toHaveAccessibleName(`${peony.name} ${peony.description} harga dikonfirmasi admin`);
+  expect(screen.getByRole('link')).toHaveAccessibleName(`Special made by Sehati Beads ${peony.name} harga dikonfirmasi admin`);
 });
 test('gelang di beranda dekoratif: tidak ada gambar manik yang dibacakan', () => {
   render(<Home />);
