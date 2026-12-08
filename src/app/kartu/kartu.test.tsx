@@ -115,6 +115,15 @@ test('slider zoom menyimpan crop dan panah menggeser', async () => {
   expect(card().crop!.x).toBeLessThanOrEqual(0.5);
 });
 
+test('kartu foto tanpa foto meminta unggah, bukan unggah ulang', async () => {
+  const user = setup();
+  startSingle();
+  render(<KartuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kartu foto' }));
+  expect(screen.getByText('Unggah fotomu')).toBeInTheDocument();
+  expect(screen.queryByText('Foto perlu diunggah ulang')).not.toBeInTheDocument();
+});
+
 test('foto gagal dimuat menampilkan placeholder', () => {
   render(<CardPreview strands={[strand]} card={{ kind: 'foto', photoUrl: 'blob:mati' }} />);
   const img = document.querySelector('img[src="blob:mati"]')!;
