@@ -112,7 +112,7 @@ Hampir semua pembeli datang dari HP, lewat link di Instagram atau TikTok. **Desa
 ### 7.2 Koleksi: "Special made by Sehati Beads"
 
 **[Keputusan pemilik, 2026-12-08, menggantikan versi "Beli apa adanya / Remix"]** Koleksi adalah produk jadi buatan Sehati Beads. Desainnya tidak bisa diubah customer.
-- Halaman `/koleksi` dibuka dengan **foto header**: beberapa gelang di tempat/stand gelang. Di bawahnya ada daftar produk. Tiap produk berisi **foto asli**, nama, harga, dan label "Special made by Sehati Beads". Produk yang memakai manik habis tetap tampil dengan label "sementara habis".
+- Halaman `/koleksi` dibuka dengan **foto header**: beberapa gelang di tempat/stand gelang. Di bawahnya ada daftar produk, **2 produk per baris** [Keputusan pemilik, 2026-12-08]; bagian Koleksi di beranda ikut 2 per baris supaya konsisten (usulan Claude). Tiap produk berisi **foto asli**, nama, harga, dan label "Special made by Sehati Beads". Produk yang memakai manik habis tetap tampil dengan label "sementara habis".
 - Halaman detail berisi:
   - foto produk (bisa beberapa, digeser)
   - deskripsi dan harga
@@ -145,7 +145,7 @@ Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingk
 **Lapis 1: manik dasar (pengisi).** Manik kecil berjumlah puluhan.
 - Tombol **"Isi pola"**: pilih 2–4 warna, lalu pilih pola. Gelang penuh seketika.
 - Pola yang ditunjukkan di mockup: Selang-seling (A B A B), Blok (AAAA BBBB), Gradasi, Acak, Fokus tengah.
-- Pola **opsional**. Customer tetap bisa tap manik dasar satu per satu untuk menambah atau mengganti.
+- Pola **opsional**. Customer tetap bisa mengganti manik dasar satu per satu: tiap tap warna di baki mengganti satu manik (yang dipilih di gelang, atau manik pertama), lalu pilihan pindah ke manik dasar berikutnya. Panjang gelang tidak berubah.
 
 **Lapis 2: hiasan (bagian kreatif).** Contohnya ikan, huruf, hati, charm, dan manik besar. **[Menunggu data: daftar lengkap dan jumlah jenisnya]**
 - Customer menaruh hiasan di posisi mana pun. Tap hiasan, lalu tap titik di gelang. Manik dasar di sekitarnya otomatis bergeser.

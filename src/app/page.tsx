@@ -32,9 +32,11 @@ export default function Home() {
 
       <section className="flex flex-col gap-4 pb-6">
         <h2 className="text-center font-serif text-3xl font-semibold text-ink">Koleksi</h2>
-        {catalog.collections.map(design => (
-          <CollectionCard key={design.slug} design={design} catalog={catalog} />
-        ))}
+        <div className="grid grid-cols-2 gap-3">
+          {catalog.collections.map(design => (
+            <CollectionCard key={design.slug} design={design} catalog={catalog} />
+          ))}
+        </div>
       </section>
 
       <div className="flex justify-center py-4">

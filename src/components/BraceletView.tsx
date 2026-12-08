@@ -70,6 +70,9 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
     }
   }
 
+  // Dibulatkan 2 desimal: selisih float sangat kecil antara server dan browser bikin hydration mismatch.
+  const px = (n: number) => Math.round(n * 100) / 100;
+
   return (
     <div
       ref={rootRef}
@@ -87,21 +90,21 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
           <img
             src={bead.image}
             alt={onBeadTap || decorative ? '' : bead.name}
-            width={p.sizePx}
-            height={p.sizePx}
+            width={px(p.sizePx)}
+            height={px(p.sizePx)}
             draggable={false}
             className={highlighted ? 'rounded-full outline outline-2 outline-accent' : undefined}
-            style={{ display: 'block', width: p.sizePx, height: p.sizePx, filter: SHADOW }}
+            style={{ display: 'block', width: px(p.sizePx), height: px(p.sizePx), filter: SHADOW }}
           />
         );
         // Elemen dalam saja yang dianimasikan (scale); posisi dan rotasi ada di pembungkus.
         const inner = <span data-bead-uid={p.uid} style={{ display: 'block', width: '100%', height: '100%' }}>{img}</span>;
         const style = {
           position: 'absolute' as const,
-          left: half + p.x,
-          top: half + p.y,
-          width: p.sizePx,
-          height: p.sizePx,
+          left: px(half + p.x),
+          top: px(half + p.y),
+          width: px(p.sizePx),
+          height: px(p.sizePx),
           transform: `translate(-50%, -50%) rotate(${p.rotationDeg}deg)`,
         };
         return onBeadTap ? (
@@ -125,7 +128,7 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
           aria-label={`Sisipkan di posisi ${g.index + 1}`}
           onClick={() => onGapTap(g.index)}
           className="absolute flex items-center justify-center bg-transparent p-0"
-          style={{ left: half + g.x, top: half + g.y, width: GAP_HIT, height: GAP_HIT, transform: 'translate(-50%, -50%)' }}
+          style={{ left: px(half + g.x), top: px(half + g.y), width: GAP_HIT, height: GAP_HIT, transform: 'translate(-50%, -50%)' }}
         >
           <span className="block h-1.5 w-1.5 rounded-full bg-accent/40" />
         </button>

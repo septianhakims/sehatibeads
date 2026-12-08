@@ -43,14 +43,38 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
     return () => clearTimeout(t);
   }, [message, dispatch]);
 
+  const isBase = (beadId: string) => findBead(catalog, beadId).layer === 'dasar';
+  // Manik dasar sesudah uid itu searah urutan gelang, berputar ke awal; tanpa uid itu, manik dasar pertama.
+  function nextBaseUid(s: Strand, uid: string): string | undefined {
+    const from = s.items.findIndex(it => it.uid === uid); // -1: mulai dari indeks 0
+    for (let k = 1; k <= s.items.length; k++) {
+      const it = s.items[(from + k) % s.items.length];
+      if (isBase(it.beadId)) return it.uid;
+    }
+    return undefined;
+  }
+
   const status = lengthStatus(strand, catalog);
   const menuItem = strand.items.find(it => it.uid === menuUid);
   const seamWord = seamGroup(strand)?.map(it => findBead(catalog, it.beadId).letter ?? '').join('');
 
+  // Mode kuas: tiap tap baki mengganti satu manik dasar (yang dipilih, atau yang pertama),
+  // lalu pilihan pindah ke manik dasar berikutnya searah gelang, berputar di ujung.
+  // Panjang gelang tidak berubah, jadi tap berulang mewarnai manik demi manik.
   function pickBead(bead: Bead) {
     if (tab === 'dasar') {
-      const at = strand.items.findIndex(it => it.uid === selectedUid);
-      dispatch({ type: 'tapBase', beadId: bead.id, ...(at >= 0 ? { atIndex: at } : {}) });
+      const selected = strand.items.findIndex(it => it.uid === selectedUid && isBase(it.beadId));
+      const at = selected >= 0 ? selected : strand.items.findIndex(it => isBase(it.beadId));
+      if (at < 0) {
+        dispatch({ type: 'tapBase', beadId: bead.id });
+        return;
+      }
+      const uid = strand.items[at].uid;
+      dispatch({ type: 'tapBase', beadId: bead.id, atIndex: at });
+      if (!bead.available) return;
+      // Penggantian menjaga uid; baca gelang terbaru karena panjang bisa disesuaikan ulang.
+      const s = useBuilder.getState();
+      setSelectedUid(nextBaseUid(s.strands[s.active] ?? strand, uid));
     } else {
       setMenuUid(undefined);
       setGapMode(m => (m?.kind === 'pasang' && m.beadId === bead.id ? null : { kind: 'pasang', beadId: bead.id }));
@@ -125,6 +149,9 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
         <button type="button" className={btn} disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })}><span aria-hidden="true">↶ </span>Undo</button>
         <button type="button" className={btn} onClick={() => dispatch({ type: 'clear' })}>Kosongkan</button>
       </div>
+      {tab === 'dasar' && (
+        <p className="text-sm text-ink/60">Tap warna untuk mengganti manik satu per satu. Tap manik di gelang untuk mulai dari situ.</p>
+      )}
 
       <BeadTray
         catalog={catalog}

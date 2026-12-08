@@ -122,28 +122,46 @@ test('tanpa gelang tersimpan, editor mengalihkan ke /rakit', () => {
   expect(replace).toHaveBeenCalledWith('/rakit');
 });
 
-test('pilih manik dasar di gelang lalu tap baki mengganti manik itu; tap lagi membatalkan pilihan', async () => {
+test('pilih manik dasar di gelang lalu tap baki mengganti manik itu dan pilihan pindah ke manik berikutnya', async () => {
   const user = userEvent.setup();
   startEmpty();
   render(<EditorClient />);
   await applyPink(user);
-  const target = items()[2];
-  expect(target.beadId).toBe('pink');
+  const before = items();
+  expect(before[2].beadId).toBe('pink');
   const beads = ring().getAllByRole('button', { name: 'Pink' });
   await user.click(beads[1]); // indeks 2 (Pink di 0, 2, 4, ...)
   expect(beads[1].querySelector('img')).toHaveClass('outline');
   await user.click(tray().getByRole('button', { name: 'Biru' }));
-  expect(items()[2].uid).toBe(target.uid);
+  expect(items()[2].uid).toBe(before[2].uid);
   expect(items()[2].beadId).toBe('biru');
-  // pilihan bertahan setelah mengganti; tap lagi pada gelang membatalkannya, jadi tap baki menambah
-  const biru = ring().getByRole('button', { name: 'Biru' });
-  expect(biru.querySelector('img')).toHaveClass('outline');
-  await user.click(biru);
-  expect(biru.querySelector('img')).not.toHaveClass('outline');
+  expect(items()).toHaveLength(before.length);
+  // pilihan maju ke indeks 3 (Mutiara), jadi tap berikutnya mewarnai manik itu
+  expect(ring().getByRole('button', { name: 'Biru' }).querySelector('img')).not.toHaveClass('outline');
   await user.click(tray().getByRole('button', { name: 'Mint' }));
-  // ditambahkan (bukan mengganti): Biru tetap ada di indeks 2, Mint muncul
-  expect(items()[2].beadId).toBe('biru');
-  expect(items().some(i => i.beadId === 'mint')).toBe(true);
+  expect(items()[3].uid).toBe(before[3].uid);
+  expect(items()[3].beadId).toBe('mint');
+  // tap manik terpilih lagi di gelang membatalkan pilihan
+  const sel = ring().getAllByRole('button', { name: 'Pink' })[1]; // indeks 4 (Pink di 0, 4, 6, ...)
+  expect(sel.querySelector('img')).toHaveClass('outline');
+  await user.click(sel);
+  expect(sel.querySelector('img')).not.toHaveClass('outline');
+});
+
+test('tap warna berulang tanpa memilih mewarnai seluruh gelang dari manik pertama (bug setengah pink)', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  const before = items();
+  const lilac = tray().getByRole('button', { name: 'Lilac' });
+  await user.click(lilac);
+  expect(items()[0].uid).toBe(before[0].uid);
+  expect(items()[0].beadId).toBe('lilac');
+  for (let k = 1; k < before.length; k++) await user.click(lilac);
+  expect(items()).toHaveLength(before.length);
+  expect(items().map(i => i.uid)).toEqual(before.map(i => i.uid));
+  expect(items().every(i => i.beadId === 'lilac')).toBe(true);
 });
 
 test('Pindah memakai titik sisip dan Hapus membuang hiasan; Batal membatalkan mode', async () => {

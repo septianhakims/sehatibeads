@@ -26,7 +26,7 @@ export default function KoleksiClient({ catalog = getCatalog() }: { catalog?: Ca
           <h1 className="font-serif text-4xl font-semibold text-ink">Koleksi</h1>
           <CollectionLabel />
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {catalog.collections.map(design => (
             <CollectionCard key={design.slug} design={design} catalog={catalog} />
           ))}
