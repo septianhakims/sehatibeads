@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import BraceletView from '@/components/BraceletView';
+import { findBead } from '@/catalog';
 import type { Catalog, CollectionDesign } from '@/catalog';
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
 export default function CollectionCard({ design, catalog }: { design: CollectionDesign; catalog: Catalog }) {
+  const soldOut = design.strand.items.some(it => !findBead(catalog, it.beadId).available);
   return (
     <Link
       href={`/koleksi/${design.slug}`}
@@ -13,6 +15,7 @@ export default function CollectionCard({ design, catalog }: { design: Collection
       <BraceletView strand={design.strand} catalog={catalog} size={120} />
       <span className="font-serif text-2xl font-semibold text-ink">{design.name}</span>
       <span className="text-sm text-ink/70">{design.description}</span>
+      {soldOut && <span className="rounded-full bg-ink/5 px-3 py-0.5 text-xs font-semibold text-ink/60">sementara habis</span>}
       <span className="text-sm font-semibold text-ink">
         {design.priceIdr === null ? 'harga dikonfirmasi admin' : `Rp ${rupiah.format(design.priceIdr)}`}
       </span>

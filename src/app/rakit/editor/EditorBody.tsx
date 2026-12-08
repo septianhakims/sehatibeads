@@ -1,0 +1,146 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import BraceletView from '@/components/BraceletView';
+import BeadTray from '@/components/BeadTray';
+import type { TrayTab } from '@/components/BeadTray';
+import LengthMeter from '@/components/LengthMeter';
+import PatternSheet from '@/components/PatternSheet';
+import WordSheet from '@/components/WordSheet';
+import Toast from '@/components/Toast';
+import { lengthStatus } from '@/bracelet/length';
+import { useBuilder } from '@/builder/store';
+import { findBead, getCatalog } from '@/catalog';
+import type { Bead, Catalog, Strand } from '@/catalog';
+
+const TOAST_MS = 3000;
+type Sheet = 'pola' | 'kata' | null;
+// Mode titik sisip: memasang hiasan baru, atau memindahkan item yang sudah ada.
+type GapMode = { kind: 'pasang'; beadId: string } | { kind: 'pindah'; uid: string } | null;
+
+const btn = 'min-h-11 rounded-full border border-ink/20 px-4 text-[15px] font-semibold text-ink disabled:opacity-40';
+
+// Badan editor untuk satu gelang; Task 13 membungkusnya dengan tab Gelang 1/2.
+export default function EditorBody({ strand, catalog = getCatalog() }: { strand: Strand; catalog?: Catalog }) {
+  const router = useRouter();
+  const dispatch = useBuilder(s => s.dispatch);
+  const message = useBuilder(s => s.message);
+  const canUndo = useBuilder(s => s.history.length > 0);
+  const [tab, setTab] = useState<TrayTab>('dasar');
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [selectedUid, setSelectedUid] = useState<string>();
+  const [menuUid, setMenuUid] = useState<string>();
+  const [gapMode, setGapMode] = useState<GapMode>(null);
+
+  useEffect(() => {
+    if (message === undefined) return;
+    const t = setTimeout(() => dispatch({ type: 'dismissMessage' }), TOAST_MS);
+    return () => clearTimeout(t);
+  }, [message, dispatch]);
+
+  const status = lengthStatus(strand, catalog);
+  const menuItem = strand.items.find(it => it.uid === menuUid);
+
+  function pickBead(bead: Bead) {
+    if (tab === 'dasar') {
+      const at = strand.items.findIndex(it => it.uid === selectedUid);
+      dispatch({ type: 'tapBase', beadId: bead.id, ...(at >= 0 ? { atIndex: at } : {}) });
+    } else {
+      setMenuUid(undefined);
+      setGapMode(m => (m?.kind === 'pasang' && m.beadId === bead.id ? null : { kind: 'pasang', beadId: bead.id }));
+    }
+  }
+
+  function tapBeadOnRing(uid: string, index: number) {
+    const item = strand.items[index];
+    if (findBead(catalog, item.beadId).layer === 'hiasan') {
+      setMenuUid(uid);
+    } else if (tab === 'dasar') {
+      setSelectedUid(s => (s === uid ? undefined : uid));
+    }
+  }
+
+  function tapGap(g: number) {
+    if (gapMode?.kind === 'pasang') {
+      dispatch({ type: 'placeHiasan', beadId: gapMode.beadId, atIndex: g });
+    } else if (gapMode?.kind === 'pindah') {
+      const moved = strand.items.find(it => it.uid === gapMode.uid);
+      const group = moved?.groupId === undefined ? [] : strand.items.map((it, i) => (it.groupId === moved.groupId ? i : -1)).filter(i => i >= 0);
+      const own = strand.items.findIndex(it => it.uid === gapMode.uid);
+      const before = (group.length > 0 ? group : [own]).filter(i => i >= 0 && i < g).length;
+      dispatch({ type: 'move', uid: gapMode.uid, toIndex: g - before });
+    }
+    setGapMode(null);
+  }
+
+  return (
+    <div className="flex flex-col gap-4 pb-6">
+      <div className="sticky top-0 z-10 flex flex-col items-center gap-2 bg-white pb-2 pt-2">
+        <BraceletView
+          strand={strand}
+          catalog={catalog}
+          size={260}
+          highlightUid={selectedUid}
+          onBeadTap={gapMode ? undefined : tapBeadOnRing}
+          onGapTap={gapMode ? tapGap : undefined}
+        />
+        <LengthMeter {...status} />
+      </div>
+
+      {gapMode && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl bg-soft px-4 py-2 text-sm text-ink">
+          <span>Pilih titik di gelang</span>
+          <button type="button" onClick={() => setGapMode(null)} className={btn}>Batal</button>
+        </div>
+      )}
+      {menuItem && !gapMode && (
+        <div role="group" aria-label={`Menu ${findBead(catalog, menuItem.beadId).name}`} className="flex items-center gap-2 rounded-2xl bg-soft px-4 py-2">
+          <span className="mr-auto text-sm text-ink">{findBead(catalog, menuItem.beadId).name}</span>
+          <button type="button" className={btn} onClick={() => { setGapMode({ kind: 'pindah', uid: menuItem.uid }); setMenuUid(undefined); }}>Pindah</button>
+          <button type="button" className={btn} onClick={() => { dispatch({ type: 'remove', uid: menuItem.uid }); setMenuUid(undefined); }}>Hapus</button>
+          <button type="button" aria-label="Tutup menu" className={btn} onClick={() => setMenuUid(undefined)}>×</button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={btn} onClick={() => setSheet('pola')}><span aria-hidden="true">✨ </span>Isi pola</button>
+        <button type="button" className={btn} disabled={!canUndo} onClick={() => dispatch({ type: 'undo' })}><span aria-hidden="true">↶ </span>Undo</button>
+        <button type="button" className={btn} onClick={() => dispatch({ type: 'clear' })}>Kosongkan</button>
+      </div>
+
+      <BeadTray
+        catalog={catalog}
+        tab={tab}
+        onTab={t => { setTab(t); setGapMode(null); }}
+        onPick={pickBead}
+        onWord={() => setSheet('kata')}
+        pendingId={gapMode?.kind === 'pasang' ? gapMode.beadId : undefined}
+      />
+
+      <button
+        type="button"
+        disabled={status.state !== 'pas'}
+        onClick={() => router.push('/kartu')}
+        className="min-h-12 w-full rounded-full bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-40"
+      >
+        Lanjut
+      </button>
+
+      {sheet === 'pola' && (
+        <PatternSheet
+          catalog={catalog}
+          onClose={() => setSheet(null)}
+          onApply={(beadIds, pattern) => { dispatch({ type: 'applyPattern', beadIds, pattern }); setSelectedUid(undefined); setSheet(null); }}
+        />
+      )}
+      {sheet === 'kata' && (
+        <WordSheet
+          onClose={() => setSheet(null)}
+          onSubmit={text => { dispatch({ type: 'insertWord', text, atIndex: -1 }); setSheet(null); }}
+        />
+      )}
+      {message !== undefined && <Toast message={message} />}
+    </div>
+  );
+}
