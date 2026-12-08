@@ -25,4 +25,17 @@ describe('geometry', () => {
     const d = dividerStitches(4.6);
     expect(d.scroll.length).toBeGreaterThan(20); expect(d.star.length).toBe(13);
   });
+  test('bow grid 4.6: outline tidak menimpa simpul', () => {
+    const { outline, knot } = bowStitches(4.6);
+    const keys = new Set(knot.map(String));
+    expect(outline.filter((p) => keys.has(String(p)))).toEqual([]);
+  });
+  test('fillPolygon grid 4.6 sama dengan bentuk snap', () => {
+    const pts = fillPolygon([[770,388],[786,381],[802,388],[802,414],[786,420],[770,414]], 4.6);
+    expect(pts.length).toBeGreaterThan(3);
+    for (const p of pts) {
+      expect(p[0]).toBe(Math.round(p[0] / 4.6) * 4.6);
+      expect(p[1]).toBe(Math.round(p[1] / 4.6) * 4.6);
+    }
+  });
 });

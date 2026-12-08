@@ -66,8 +66,8 @@ export function scrollPoints(
 
 export function fillPolygon(poly: Pt[], grid: number): Pt[] {
   const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
-  const x0 = Math.ceil(Math.min(...xs) / grid) * grid, x1 = Math.max(...xs);
-  const y0 = Math.ceil(Math.min(...ys) / grid) * grid, y1 = Math.max(...ys);
+  const kx0 = Math.ceil(Math.min(...xs) / grid), kx1 = Math.floor(Math.max(...xs) / grid);
+  const ky0 = Math.ceil(Math.min(...ys) / grid), ky1 = Math.floor(Math.max(...ys) / grid);
   const inside = (x: number, y: number) => {
     let n = 0;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -80,8 +80,11 @@ export function fillPolygon(poly: Pt[], grid: number): Pt[] {
     return n % 2 === 1;
   };
   const out: Pt[] = [];
-  for (let y = y0; y <= y1; y += grid)
-    for (let x = x0; x <= x1; x += grid) if (inside(x, y)) out.push([x + 0, y + 0]);
+  for (let ky = ky0; ky <= ky1; ky++)
+    for (let kx = kx0; kx <= kx1; kx++) {
+      const x = kx * grid + 0, y = ky * grid + 0;
+      if (inside(x, y)) out.push([x, y]);
+    }
   return out;
 }
 
