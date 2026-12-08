@@ -8,6 +8,7 @@ import { lengthStatus } from '@/bracelet/length';
 import CordPicker from '@/components/CordPicker';
 import RakitPage from './page';
 import TaliClient from './tali/TaliClient';
+import InspirasiClient from './inspirasi/InspirasiClient';
 import BantuClient from './bantu/BantuClient';
 
 const push = vi.fn();
@@ -319,4 +320,72 @@ test('/rakit/bantu: nama yang valid dipakai tanpa catatan', async () => {
   expect(screen.queryByText(/Nama tidak dipakai/)).not.toBeInTheDocument();
   await user.click(screen.getAllByRole('button', { name: 'Pakai desain ini' })[0]);
   expect(useBuilder.getState().strands[0].items.filter(i => i.groupId)).toHaveLength(4);
+});
+
+test('/rakit/inspirasi: judul dan satu kartu per desain dengan tautan ke tali', () => {
+  render(<InspirasiClient />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Pilih inspirasimu' })).toBeInTheDocument();
+  const catalog = getCatalog();
+  const links = screen.getAllByRole('link', { name: 'Pakai desain ini' });
+  expect(links.map(a => a.getAttribute('href'))).toEqual(
+    catalog.inspirations.map(i => `/rakit/tali?next=/rakit/editor&from=inspirasi&slug=${i.slug}`),
+  );
+  for (const i of catalog.inspirations) expect(screen.getByRole('heading', { level: 2, name: i.name })).toBeInTheDocument();
+});
+
+test('/rakit/inspirasi: mode=couple terbawa ke tautan tali', () => {
+  params = new URLSearchParams('mode=couple');
+  render(<InspirasiClient />);
+  expect(screen.getAllByRole('link', { name: 'Pakai desain ini' })[0]).toHaveAttribute(
+    'href',
+    '/rakit/tali?next=/rakit/editor&from=inspirasi&slug=manis&mode=couple',
+  );
+});
+
+test('/rakit/tali: from=inspirasi mengisi tali dan ukuran dari desain', () => {
+  params = new URLSearchParams('next=/rakit/editor&from=inspirasi&slug=laut');
+  render(<TaliClient />);
+  expect(screen.getByRole('button', { name: /Tali senar elastis/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: '16 cm' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toBeEnabled();
+});
+
+test('/rakit/tali: from=inspirasi Lanjut memulai desain inspirasi dengan tali/ukuran pilihan', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=inspirasi&slug=laut');
+  render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali benang/ }));
+  await user.click(screen.getByRole('button', { name: '18 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  const s = useBuilder.getState();
+  const laut = getCatalog().inspirations.find(i => i.slug === 'laut')!;
+  expect(s.mode).toBe('single');
+  expect(s.source).toEqual({ kind: 'inspirasi', slug: 'laut' });
+  expect(s.strands).toHaveLength(1);
+  expect(s.strands[0].cordId).toBe('benang');
+  expect(s.strands[0].wristCm).toBe(18);
+  expect(lengthStatus(s.strands[0], getCatalog()).state).toBe('pas');
+  expect(s.strands[0].items.some(i => i.beadId === 'ikan')).toBe(true);
+  expect(laut.strand.cordId).toBe('senar'); // katalog tidak berubah
+  expect(s.history).toEqual([]);
+  expect(push).toHaveBeenCalledWith('/rakit/editor?cord=benang&wrist=18');
+});
+
+test('/rakit/tali: from=inspirasi&mode=couple memulai mode couple', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=inspirasi&slug=manis&mode=couple');
+  render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  const s = useBuilder.getState();
+  expect(s.mode).toBe('couple');
+  expect(s.strands).toHaveLength(1);
+  expect(s.source).toEqual({ kind: 'inspirasi', slug: 'manis' });
+  expect(push).toHaveBeenCalledWith('/rakit/editor?cord=senar&wrist=16');
+});
+
+test('/rakit/tali: slug inspirasi tak dikenal dialihkan ke /rakit/inspirasi', async () => {
+  params = new URLSearchParams('next=/rakit/editor&from=inspirasi&slug=tidak-ada');
+  const { container } = render(<TaliClient />);
+  await waitFor(() => expect(replace).toHaveBeenCalledWith('/rakit/inspirasi'));
+  expect(container).toBeEmptyDOMElement();
 });

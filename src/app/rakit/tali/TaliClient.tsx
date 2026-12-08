@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import CordPicker from '@/components/CordPicker';
 import type { CordChoice } from '@/components/CordPicker';
 import { buildBase } from '@/bracelet/pattern';
+import { resizeBase } from '@/bracelet/resize';
 import { useBuilder } from '@/builder/store';
 import { getCatalog } from '@/catalog';
 
@@ -15,7 +16,17 @@ export default function TaliClient() {
   const router = useRouter();
   const params = useSearchParams();
   const dispatch = useBuilder(s => s.dispatch);
-  const [choice, setChoice] = useState<CordChoice>({});
+  const fromInspirasi = params.get('from') === 'inspirasi';
+  const inspiration = fromInspirasi ? getCatalog().inspirations.find(i => i.slug === params.get('slug')) : undefined;
+  // Tali dan ukuran terisi dari desain inspirasi; pelanggan boleh mengubahnya.
+  const [choice, setChoice] = useState<CordChoice>(
+    inspiration ? { cordId: inspiration.strand.cordId, wristCm: inspiration.strand.wristCm } : {},
+  );
+  const unknownInspiration = fromInspirasi && !inspiration;
+
+  useEffect(() => {
+    if (unknownInspiration) router.replace('/rakit/inspirasi');
+  }, [unknownInspiration, router]);
 
   const rawNext = params.get('next');
   const next = rawNext !== null && rawNext.startsWith('/rakit/') ? rawNext : DEFAULT_NEXT;
@@ -24,7 +35,11 @@ export default function TaliClient() {
   function proceed() {
     if (choice.cordId === undefined || choice.wristCm === undefined) return;
     const { cordId, wristCm } = choice;
-    if (params.get('from') === 'nol') {
+    if (inspiration) {
+      const mode = params.get('mode') === 'couple' ? 'couple' : 'single';
+      const strand = resizeBase({ ...inspiration.strand, cordId, wristCm }, getCatalog());
+      dispatch({ type: 'start', mode, strand, source: { kind: 'inspirasi', slug: inspiration.slug } });
+    } else if (params.get('from') === 'nol') {
       const mode = params.get('mode') === 'couple' ? 'couple' : 'single';
       const state = useBuilder.getState();
       const current = state.strands[state.active];
@@ -43,6 +58,7 @@ export default function TaliClient() {
     router.push(`${next}${sep}cord=${encodeURIComponent(cordId)}&wrist=${wristCm}`);
   }
 
+  if (unknownInspiration) return null;
   return (
     <Shell>
       <div className="flex flex-col gap-6 pb-8 pt-2">
