@@ -25,10 +25,19 @@ export default function TaliClient() {
     if (choice.cordId === undefined || choice.wristCm === undefined) return;
     const { cordId, wristCm } = choice;
     if (params.get('from') === 'nol') {
-      const catalog = getCatalog();
-      const ids = catalog.beads.filter(b => b.layer === 'dasar' && b.available).slice(0, 2).map(b => b.id);
-      const strand = buildBase({ cordId, wristCm, items: [] }, ids, 'seling', catalog);
-      dispatch({ type: 'start', mode: params.get('mode') === 'couple' ? 'couple' : 'single', strand, source: { kind: 'nol' } });
+      const mode = params.get('mode') === 'couple' ? 'couple' : 'single';
+      const state = useBuilder.getState();
+      const current = state.strands[state.active];
+      if (current && state.source?.kind === 'nol' && state.mode === mode) {
+        // Kembali dari editor: desain dipertahankan, hanya tali/ukuran gelang aktif yang diganti.
+        if (cordId !== current.cordId) dispatch({ type: 'setCord', cordId });
+        if (wristCm !== current.wristCm) dispatch({ type: 'setWrist', wristCm });
+      } else {
+        const catalog = getCatalog();
+        const ids = catalog.beads.filter(b => b.layer === 'dasar' && b.available).slice(0, 2).map(b => b.id);
+        const strand = buildBase({ cordId, wristCm, items: [] }, ids, 'seling', catalog);
+        dispatch({ type: 'start', mode, strand, source: { kind: 'nol' } });
+      }
     }
     const sep = next.includes('?') ? '&' : '?';
     router.push(`${next}${sep}cord=${encodeURIComponent(cordId)}&wrist=${wristCm}`);

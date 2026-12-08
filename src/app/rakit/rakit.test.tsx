@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { initialState } from '@/builder/reducer';
 import { useBuilder } from '@/builder/store';
+import { lengthStatus } from '@/bracelet/length';
 import CordPicker from '@/components/CordPicker';
 import RakitPage from './page';
 import TaliClient from './tali/TaliClient';
@@ -173,4 +174,45 @@ test('/rakit/bantu: mode=couple tanpa tali dialihkan dengan mode terbawa', async
   await waitFor(() =>
     expect(replace).toHaveBeenCalledWith('/rakit/tali?next=' + encodeURIComponent('/rakit/bantu?mode=couple')),
   );
+});
+
+test('/rakit/tali: kembali dari editor lalu Lanjut tidak menghapus desain from=nol', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=nol');
+  const pick = async (wrist: string) => {
+    await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+    await user.click(screen.getByRole('button', { name: wrist }));
+    await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  };
+  const first = render(<TaliClient />);
+  await pick('16 cm');
+  act(() => useBuilder.getState().dispatch({ type: 'placeHiasan', beadId: 'ikan', atIndex: 3 }));
+  const ikan = useBuilder.getState().strands[0].items.find(i => i.beadId === 'ikan')!;
+  first.unmount();
+  render(<TaliClient />);
+  await pick('18 cm');
+  const s = useBuilder.getState();
+  expect(s.strands[0].items.find(i => i.beadId === 'ikan')?.uid).toBe(ikan.uid);
+  expect(s.strands[0].wristCm).toBe(18);
+  expect(lengthStatus(s.strands[0], getCatalog()).state).toBe('pas');
+  expect(s.history.length).toBeGreaterThan(0); // perubahan ukuran bisa di-undo
+  expect(push).toHaveBeenLastCalledWith('/rakit/editor?cord=senar&wrist=18');
+});
+
+test('/rakit/tali: couple from=nol menerapkan ukuran ke gelang aktif', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=nol&mode=couple');
+  const first = render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  act(() => useBuilder.getState().dispatch({ type: 'makePartner' }));
+  first.unmount();
+  render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '17 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  const s = useBuilder.getState();
+  expect(s.strands).toHaveLength(2);
+  expect(s.strands.map(x => x.wristCm)).toEqual([16, 17]);
 });
