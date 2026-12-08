@@ -1,6 +1,42 @@
 import { render, screen } from '@testing-library/react';
 import Home from './page';
+import CollectionCard from '@/components/CollectionCard';
+import { getCatalog } from '@/catalog';
+
 test('beranda menampilkan nama brand', () => {
   render(<Home />);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sehati Beads');
+});
+test('tiga pintu dengan tujuan benar', () => {
+  render(<Home />);
+  expect(screen.getByRole('link', { name: 'Rakit Gelangmu' })).toHaveAttribute('href', '/rakit');
+  expect(screen.getByRole('link', { name: 'Lihat Koleksi' })).toHaveAttribute('href', '/koleksi');
+  expect(screen.getByRole('link', { name: 'Gelang Couple' })).toHaveAttribute('href', '/couple');
+});
+test('menampilkan koleksi contoh', () => {
+  render(<Home />);
+  expect(screen.getByText('Peony')).toBeInTheDocument();
+});
+test('menampilkan label dan cara kerja', () => {
+  render(<Home />);
+  expect(screen.getByText('HANDMADE WITH LOVE')).toBeInTheDocument();
+  expect(screen.getByText('Pilih tali & ukuran')).toBeInTheDocument();
+  expect(screen.getByText('Rakit manik & hiasan')).toBeInTheDocument();
+  expect(screen.getByText('Pesan lewat WhatsApp')).toBeInTheDocument();
+});
+test('kartu koleksi menaut ke halaman koleksi', () => {
+  render(<Home />);
+  expect(screen.getByRole('link', { name: /Peony/ })).toHaveAttribute('href', '/koleksi/peony');
+});
+describe('CollectionCard harga', () => {
+  const catalog = getCatalog();
+  const base = catalog.collections[0];
+  test('harga null tampil harga dikonfirmasi admin', () => {
+    render(<CollectionCard design={{ ...base, priceIdr: null }} catalog={catalog} />);
+    expect(screen.getByText('harga dikonfirmasi admin')).toBeInTheDocument();
+  });
+  test('harga angka diformat rupiah', () => {
+    render(<CollectionCard design={{ ...base, priceIdr: 85000 }} catalog={catalog} />);
+    expect(screen.getByText('Rp 85.000')).toBeInTheDocument();
+  });
 });
