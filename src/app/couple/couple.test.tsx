@@ -33,7 +33,7 @@ test('/couple: tiga pintu membawa mode=couple', () => {
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   const links = screen.getAllByRole('link');
   expect(links).toHaveLength(3);
-  expect(links[0]).toHaveAttribute('href', '/koleksi?remix=1&mode=couple');
+  expect(links[0]).toHaveAttribute('href', '/rakit/inspirasi?mode=couple');
   expect(screen.getByRole('link', { name: 'Bantu aku pilih' })).toHaveAttribute(
     'href',
     '/rakit/tali?next=' + encodeURIComponent('/rakit/bantu?mode=couple'),

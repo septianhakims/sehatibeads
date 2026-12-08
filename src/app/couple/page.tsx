@@ -10,7 +10,7 @@ export default function CouplePage() {
           Rakit satu gelang, lalu buat pasangannya dengan warna yang ditukar. Keduanya dikirim dalam satu kartu.
         </p>
         <div className="flex flex-col gap-3">
-          <DoorButton href="/koleksi?remix=1&mode=couple" variant="primary">Mulai dari inspirasi</DoorButton>
+          <DoorButton href="/rakit/inspirasi?mode=couple" variant="primary">Mulai dari inspirasi</DoorButton>
           <DoorButton href={`/rakit/tali?next=${encodeURIComponent('/rakit/bantu?mode=couple')}`} variant="outline">Bantu aku pilih</DoorButton>
           <DoorButton href="/rakit/tali?next=/rakit/editor&from=nol&mode=couple" variant="outline">Rakit dari nol</DoorButton>
         </div>

@@ -15,12 +15,17 @@ export default function EditorClient() {
   const strand = useBuilder(s => s.strands[s.active]);
   const couple = useBuilder(s => s.mode === 'couple');
   const active = useBuilder(s => s.active);
+  const source = useBuilder(s => s.source);
+  // Pesanan koleksi adalah produk jadi: tidak bisa diubah, kembali ke halaman produk.
+  const koleksiSlug = source?.kind === 'koleksi' ? source.slug : undefined;
 
   useEffect(() => {
-    if (mounted && !strand) router.replace('/rakit');
-  }, [mounted, strand, router]);
+    if (!mounted) return;
+    if (!strand) router.replace('/rakit');
+    else if (koleksiSlug !== undefined) router.replace(`/koleksi/${koleksiSlug}`);
+  }, [mounted, strand, koleksiSlug, router]);
 
-  if (!mounted || !strand) return null;
+  if (!mounted || !strand || koleksiSlug !== undefined) return null;
   return (
     <Shell>
       {couple && <CoupleTabs />}

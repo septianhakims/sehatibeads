@@ -30,7 +30,7 @@ test('/rakit: inspirasi adalah tombol utama', () => {
   render(<RakitPage />);
   const links = screen.getAllByRole('link');
   expect(links[0]).toHaveAccessibleName('Mulai dari inspirasi');
-  expect(links[0]).toHaveAttribute('href', '/koleksi?remix=1');
+  expect(links[0]).toHaveAttribute('href', '/rakit/inspirasi');
   expect(screen.getByRole('link', { name: 'Bantu aku pilih' })).toHaveAttribute('href', '/rakit/tali?next=/rakit/bantu');
   expect(screen.getByRole('link', { name: 'Rakit dari nol' })).toHaveAttribute('href', '/rakit/tali?next=/rakit/editor&from=nol');
 });

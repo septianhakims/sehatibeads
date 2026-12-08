@@ -12,6 +12,7 @@ export default function SiapClient() {
   const ready = useRequireStrands();
   const strands = useBuilder(s => s.strands);
   const card = useBuilder(s => s.card);
+  const source = useBuilder(s => s.source);
   const catalog = getCatalog();
   if (!ready) return null;
 
@@ -31,8 +32,11 @@ export default function SiapClient() {
         </ul>
         <CardPreview strands={strands} card={card} catalog={catalog} />
         <p className="text-center text-sm text-ink/70">Langkah berikutnya: pesan lewat WhatsApp. Fitur ini menyusul.</p>
-        <Link href="/rakit/editor" className="flex min-h-12 w-full items-center justify-center rounded-full border border-ink/30 px-6 text-[15px] font-semibold text-ink">
-          Ubah desain
+        <Link
+          href={source?.kind === 'koleksi' ? `/koleksi/${source.slug}` : '/rakit/editor'}
+          className="flex min-h-12 w-full items-center justify-center rounded-full border border-ink/30 px-6 text-[15px] font-semibold text-ink"
+        >
+          {source?.kind === 'koleksi' ? 'Kembali ke produk' : 'Ubah desain'}
         </Link>
       </div>
     </Shell>

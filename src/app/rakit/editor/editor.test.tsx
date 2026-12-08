@@ -106,6 +106,17 @@ test('marks collection with unavailable bead', () => {
   expect(screen.queryByText('sementara habis')).not.toBeInTheDocument();
 });
 
+test('pesanan koleksi tidak bisa diedit: editor mengalihkan ke halaman produk', () => {
+  useBuilder.getState().dispatch({
+    type: 'start', mode: 'single', source: { kind: 'koleksi', slug: 'peony' },
+    strand: getCatalog().collections[0].strand,
+  });
+  const { container } = render(<EditorClient />);
+  expect(replace).toHaveBeenCalledWith('/koleksi/peony');
+  expect(replace).not.toHaveBeenCalledWith('/rakit');
+  expect(container).toBeEmptyDOMElement();
+});
+
 test('tanpa gelang tersimpan, editor mengalihkan ke /rakit', () => {
   render(<EditorClient />);
   expect(replace).toHaveBeenCalledWith('/rakit');
