@@ -23,7 +23,7 @@ export default function DetailClient({ design, catalog = getCatalog() }: { desig
 
   const soldOut = hasUnavailableBead(design.strand, catalog) || !catalog.cords.find(c => c.id === choice.cordId)?.available;
 
-  function begin(to: string) {
+  function begin(to: string, withPartner = false) {
     const { cordId, wristCm } = choice;
     if (cordId === undefined || wristCm === undefined) return;
     dispatch({
@@ -34,6 +34,7 @@ export default function DetailClient({ design, catalog = getCatalog() }: { desig
     });
     if (cordId !== design.strand.cordId) dispatch({ type: 'setCord', cordId });
     if (wristCm !== design.strand.wristCm) dispatch({ type: 'setWrist', wristCm });
+    if (withPartner && params.get('mode') === 'couple') dispatch({ type: 'makePartner' });
     router.push(to);
   }
 
@@ -53,7 +54,7 @@ export default function DetailClient({ design, catalog = getCatalog() }: { desig
         </div>
         <CordPicker value={choice} onChange={setChoice} catalog={catalog} />
         <div className="flex flex-col gap-3">
-          <button type="button" disabled={soldOut} onClick={() => begin('/kartu')} className={primary}>Beli apa adanya</button>
+          <button type="button" disabled={soldOut} onClick={() => begin('/kartu', true)} className={primary}>Beli apa adanya</button>
           <button type="button" disabled={soldOut} onClick={() => begin('/rakit/editor')} className={outline}>Remix desain ini</button>
         </div>
       </div>

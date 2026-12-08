@@ -128,3 +128,12 @@ test('mode=couple memulai mode couple dari detail', async () => {
   expect(useBuilder.getState().mode).toBe('couple');
   expect(push).toHaveBeenCalledWith('/rakit/editor');
 });
+
+test('mode=couple: Beli apa adanya membuat pasangan lalu ke /kartu', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('mode=couple');
+  render(<DetailClient design={design('peony')} />);
+  await user.click(screen.getByRole('button', { name: 'Beli apa adanya' }));
+  expect(useBuilder.getState().strands).toHaveLength(2);
+  expect(push).toHaveBeenCalledWith('/kartu');
+});
