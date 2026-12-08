@@ -53,14 +53,19 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
     gsap.fromTo(targets, { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(1.7)', stagger: 0.02 });
   }, { scope: rootRef, dependencies: [strand.items] });
 
-  // Titik sisip: gap i ada sebelum item i; gap terakhir setelah item terakhir.
+  // Titik sisip: gap i ada sebelum item i. Di cincin, gap setelah item terakhir
+  // sama dengan gap 0, jadi hanya 0..n-1 yang dibuat. Strand kosong punya satu gap di bawah.
   const gaps: { index: number; x: number; y: number }[] = [];
-  if (onGapTap && total > 0) {
-    let cumulative = 0;
-    for (let i = 0; i <= strand.items.length; i++) {
-      const a = angleAt(Math.PI / 2, cumulative, total);
-      gaps.push({ index: i, x: radius * Math.cos(a), y: radius * Math.sin(a) });
-      if (i < strand.items.length) cumulative += findBead(catalog, strand.items[i].beadId).widthMm;
+  if (onGapTap) {
+    if (total <= 0) {
+      gaps.push({ index: 0, x: 0, y: radius });
+    } else {
+      let cumulative = 0;
+      for (let i = 0; i < strand.items.length; i++) {
+        const a = angleAt(Math.PI / 2, cumulative, total);
+        gaps.push({ index: i, x: radius * Math.cos(a), y: radius * Math.sin(a) });
+        cumulative += findBead(catalog, strand.items[i].beadId).widthMm;
+      }
     }
   }
 
@@ -87,6 +92,8 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
             style={{ display: 'block', width: p.sizePx, height: p.sizePx, filter: SHADOW }}
           />
         );
+        // Elemen dalam saja yang dianimasikan (scale); posisi dan rotasi ada di pembungkus.
+        const inner = <span data-bead-uid={p.uid} style={{ display: 'block', width: '100%', height: '100%' }}>{img}</span>;
         const style = {
           position: 'absolute' as const,
           left: half + p.x,
@@ -100,14 +107,13 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
             key={p.uid}
             type="button"
             aria-label={bead.name}
-            data-bead-uid={p.uid}
             onClick={() => onBeadTap(p.uid, i)}
             style={{ ...style, padding: 0, border: 0, background: 'none' }}
           >
-            {img}
+            {inner}
           </button>
         ) : (
-          <div key={p.uid} data-bead-uid={p.uid} style={style}>{img}</div>
+          <div key={p.uid} style={style}>{inner}</div>
         );
       })}
       {onGapTap && gaps.map(g => (

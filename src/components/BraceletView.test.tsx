@@ -16,10 +16,15 @@ test('onBeadTap membungkus manik dengan tombol bernama manik', () => {
   expect(onBeadTap).toHaveBeenCalledWith('ikan-1', 1);
 });
 
-test('onGapTap membuat tombol sisip untuk tiap celah', () => {
+test('onGapTap membuat satu tombol sisip per item (gap akhir = gap 0)', () => {
   const onGapTap = vi.fn();
   render(<BraceletView strand={strandOf('senar', 16, ['pink','ikan'])} catalog={sampleCatalog} size={240} onGapTap={onGapTap} />);
-  expect(screen.getAllByRole('button')).toHaveLength(3);
-  screen.getByRole('button', { name: 'Sisipkan di posisi 3' }).click();
-  expect(onGapTap).toHaveBeenCalledWith(2);
+  expect(screen.getAllByRole('button')).toHaveLength(2);
+  screen.getByRole('button', { name: 'Sisipkan di posisi 1' }).click();
+  expect(onGapTap).toHaveBeenCalledWith(0);
+});
+
+test('strand kosong dengan onGapTap punya tepat satu tombol sisip', () => {
+  render(<BraceletView strand={strandOf('senar', 16, [])} catalog={sampleCatalog} size={240} onGapTap={() => {}} />);
+  expect(screen.getAllByRole('button')).toHaveLength(1);
 });
