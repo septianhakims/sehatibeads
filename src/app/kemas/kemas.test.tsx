@@ -75,3 +75,11 @@ test('tanpa gelang mengarahkan ke /rakit', () => {
   expect(replace).toHaveBeenCalledWith('/rakit');
   expect(screen.queryByTestId('video-kemas')).not.toBeInTheDocument();
 });
+
+test('gelang customer ditumpuk di video dan rebah di meja di awal', () => {
+  start();
+  render(<KemasClient />);
+  const ring = screen.getByTestId('gelang-ikut-tangan');
+  expect(ring.querySelectorAll('img').length).toBe(strand.items.length);
+  expect(ring.style.transform).toContain('scaleY(0.3)');
+});
