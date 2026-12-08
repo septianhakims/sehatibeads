@@ -1,0 +1,59 @@
+import { validateCatalog } from './validate';
+import { sampleCatalog } from './sample';
+import { findBead, getCatalog, makeUid } from './index';
+
+test('data contoh valid', () => { expect(validateCatalog(sampleCatalog)).toEqual([]); });
+test('menolak id manik ganda', () => {
+  const c = structuredClone(sampleCatalog); c.beads.push({ ...c.beads[0] });
+  expect(validateCatalog(c)).toContain(`id manik ganda: ${c.beads[0].id}`);
+});
+test('menolak lebar manik <= 0', () => {
+  const c = structuredClone(sampleCatalog); c.beads[0].widthMm = 0;
+  expect(validateCatalog(c)).toContain(`lebar manik tidak valid: ${c.beads[0].id}`);
+});
+test('menolak koleksi yang memakai manik tidak dikenal', () => {
+  const c = structuredClone(sampleCatalog); c.collections[0].strand.items[0].beadId = 'tidak-ada';
+  expect(validateCatalog(c)).toContain(`koleksi ${c.collections[0].slug} memakai manik tidak dikenal: tidak-ada`);
+});
+test('menolak huruf tanpa letter A-Z', () => {
+  const c = structuredClone(sampleCatalog); const h = c.beads.find(b => b.category === 'huruf')!; h.letter = 'ab';
+  expect(validateCatalog(c)).toContain(`huruf tidak valid: ${h.id}`);
+});
+test('menolak id tali ganda', () => {
+  const c = structuredClone(sampleCatalog); c.cords.push({ ...c.cords[0] });
+  expect(validateCatalog(c)).toContain(`id tali ganda: ${c.cords[0].id}`);
+});
+test('menolak koleksi dengan tali tidak dikenal', () => {
+  const c = structuredClone(sampleCatalog); c.collections[0].strand.cordId = 'tidak-ada';
+  expect(validateCatalog(c)).toContain(`koleksi ${c.collections[0].slug} memakai tali tidak dikenal: tidak-ada`);
+});
+test('menolak layer dasar untuk kategori selain manik', () => {
+  const c = structuredClone(sampleCatalog); const h = c.beads.find(b => b.category === 'charm')!; h.layer = 'dasar';
+  expect(validateCatalog(c)).toContain(`layer tidak sesuai kategori: ${h.id}`);
+});
+test('total lebar tiap koleksi pas untuk 16 cm (167-173 mm)', () => {
+  for (const col of sampleCatalog.collections) {
+    const total = col.strand.items.reduce((s, it) => s + findBead(sampleCatalog, it.beadId).widthMm, 0);
+    expect(col.strand.wristCm).toBe(16);
+    expect(total).toBeGreaterThanOrEqual(167);
+    expect(total).toBeLessThanOrEqual(173);
+  }
+});
+test('nara memuat N-A-R-A berurutan dengan satu groupId', () => {
+  const nara = sampleCatalog.collections.find(c => c.slug === 'nara')!;
+  const ids = nara.strand.items.map(i => i.beadId);
+  const at = ids.findIndex((_, i) => ids.slice(i, i + 4).join() === 'huruf-n,huruf-a,huruf-r,huruf-a');
+  expect(at).toBeGreaterThanOrEqual(0);
+  const groups = new Set(nara.strand.items.slice(at, at + 4).map(i => i.groupId));
+  expect(groups.size).toBe(1);
+  expect([...groups][0]).toBeTruthy();
+});
+test('cloud memakai rose yang habis', () => {
+  const cloud = sampleCatalog.collections.find(c => c.slug === 'cloud')!;
+  expect(cloud.strand.items.some(i => i.beadId === 'rose')).toBe(true);
+  expect(findBead(sampleCatalog, 'rose').available).toBe(false);
+});
+test('findBead melempar untuk id tidak dikenal', () => {
+  expect(() => findBead(getCatalog(), 'xx')).toThrow('manik tidak dikenal: xx');
+});
+test('makeUid unik', () => { expect(makeUid()).not.toBe(makeUid()); });
