@@ -11,6 +11,7 @@ import { useBuilder } from '@/builder/store';
 import { useRequireStrands } from '@/builder/useRequireStrands';
 import type { CardChoice } from '@/builder/reducer';
 import { PHOTO_ACCEPT, PHOTO_TYPE_ERROR, acceptImageType, compressImage } from '@/card/image';
+import { VIDEO_SRC } from '../kemas/KemasClient';
 
 const MAX_TEXT = 24;
 const FRESH_CROP: Crop = { x: 0, y: 0, zoom: 1 };
@@ -54,6 +55,8 @@ export default function KartuClient() {
 
   return (
     <Shell>
+      {/* Spec 7.7: video kemas dimuat lebih dulu selagi customer di langkah kartu. */}
+      <video src={VIDEO_SRC} preload="auto" muted playsInline hidden aria-hidden="true" />
       <div className="flex flex-col gap-5">
         <h1 className="font-serif text-3xl font-semibold text-ink">Kartu kemasan</h1>
         <div className="flex justify-center gap-2">
@@ -96,7 +99,7 @@ export default function KartuClient() {
         <button
           type="button"
           disabled={foto && !hasPhoto}
-          onClick={() => router.push('/siap')}
+          onClick={() => router.push('/kemas')}
           className="min-h-12 w-full rounded-full bg-ink px-6 text-[15px] font-semibold tracking-wide text-white disabled:opacity-40"
         >
           Selesai

@@ -64,7 +64,7 @@ test('kartu biasa tidak meminta foto', async () => {
   const done = screen.getByRole('button', { name: 'Selesai' });
   expect(done).toBeEnabled();
   await user.click(done);
-  expect(push).toHaveBeenCalledWith('/siap');
+  expect(push).toHaveBeenCalledWith('/kemas');
 });
 
 test('unggah foto: dikompres, disimpan, URL lama dilepas', async () => {
