@@ -109,12 +109,20 @@ Hampir semua pembeli datang dari HP, lewat link di Instagram atau TikTok. **Desa
 
 **[Keputusan pemilik]** Ada tiga pintu: Koleksi, Rakit, dan Couple. Di bawahnya (di-scroll) ada contoh koleksi, cara kerja singkat, dan contoh kartu foto. Antar bagian dipisah sulur cross-stitch.
 
-### 7.2 Koleksi siap pakai
+### 7.2 Koleksi: "Special made by Sehati Beads"
 
-- Daftar gelang buatan Sehati Beads. Tiap item berisi foto/preview, nama, dan harga.
-- Di halaman detail ada dua tombol:
-  - **"Beli apa adanya"**: langsung ke langkah kartu packaging (7.6).
-  - **"Remix desain ini"**: masuk ke editor (7.4) dengan gelang sudah terisi desain itu.
+**[Keputusan pemilik, 2026-12-08, menggantikan versi "Beli apa adanya / Remix"]** Koleksi adalah produk jadi buatan Sehati Beads. Desainnya tidak bisa diubah customer.
+- Halaman `/koleksi` dibuka dengan **foto header**: beberapa gelang di tempat/stand gelang. Di bawahnya ada daftar produk. Tiap produk berisi **foto asli**, nama, harga, dan label "Special made by Sehati Beads". Produk yang memakai manik habis tetap tampil dengan label "sementara habis".
+- Halaman detail berisi:
+  - foto produk (bisa beberapa, digeser)
+  - deskripsi dan harga
+  - pilihan **ukuran pergelangan** (chip plus "Ukuran lain")
+  - tombol **"Pesan"**, yang lanjut ke kartu packaging (7.6) lalu ke "Desainmu siap"
+- Tidak ada Remix dan tidak ada pilihan tali; tali mengikuti desain. Gelang dibuat sesuai ukuran pesanan.
+- Customer tetap bisa memilih kartu biasa atau kartu foto.
+- **Koleksi couple** adalah produk pasangan: dua gelang dengan foto berdua. Customer memilih ukuran Gelang 1 dan Gelang 2. Pasangannya **tidak** dibuat dengan tukar warna.
+- Daftar manik tiap produk tetap dicatat di data (tidak ditampilkan ke customer), dipakai untuk gambar gelang di preview kartu dan lembar produksi.
+- Foto: `public/koleksi/header.jpg` untuk header, dan `public/koleksi/<slug>/1.jpg`, `2.jpg`, dst. untuk produk. **[Menunggu data: foto dari pemilik]** Selama foto belum ada, tampil gambar gelang hasil render.
 
 ### 7.3 Rakit: tiga pintu masuk ke satu editor
 
@@ -122,7 +130,7 @@ Hampir semua pembeli datang dari HP, lewat link di Instagram atau TikTok. **Desa
 
 | Pintu | Isinya | Perkiraan tap sampai gelang jadi |
 |---|---|---|
-| **Mulai dari inspirasi** (tombol utama) | Pilih desain dari koleksi, lalu masuk editor dengan desain itu | 3–6 |
+| **Mulai dari inspirasi** (tombol utama) | Pilih dari **desain contoh** (`/rakit/inspirasi`), lalu masuk editor dengan desain itu. Desain contoh terpisah dari koleksi dan bebas diubah. **[Keputusan pemilik, 2026-12-08]** | 3–6 |
 | **Bantu aku pilih** | Tiga pertanyaan singkat: vibe (kalem / ceria / couple), warna favorit, nama atau inisial (opsional). Lalu tampil 3 usulan gelang, pilih satu, dan masuk editor. | 5–8 |
 | **Rakit dari nol** | Pilih tali dan ukuran, pilih warna dan pola untuk manik dasar, lalu masuk editor | 8–20 |
 
@@ -150,7 +158,7 @@ Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingk
 - Panjang target = lingkar pergelangan + **kelonggaran per jenis tali**. Kelonggaran disimpan sebagai data tiap tali, karena tali elastis dan tali benang yang diikat butuh kelonggaran berbeda. **[Menunggu data: nilai kelonggaran dari pengalaman pacar pemilik]**
 - Customer baru bisa lanjut kalau panjang terisi berada dalam batas toleransi target. Toleransi juga disimpan sebagai data, dengan nilai awal ±3 mm.
 - Kalau hiasan membuat gelang melebihi panjang, manik dasar dikurangi otomatis. Kalau gelang tetap terlalu panjang meski manik dasar sudah habis, tampil peringatan dan hiasan terakhir tidak bisa ditambahkan.
-- Saat ukuran pergelangan diganti (termasuk "Beli apa adanya" dan Remix), **hanya manik dasar** yang ditambah atau dikurangi mengikuti polanya. Posisi hiasan relatif tetap.
+- Saat ukuran pergelangan diganti (termasuk memesan koleksi di ukuran lain), **hanya manik dasar** yang ditambah atau dikurangi mengikuti polanya. Posisi hiasan relatif tetap.
 
 **Stok [Usulan Claude]:**
 - Setiap jenis manik dan hiasan punya status "tersedia" atau "habis". Yang habis tetap tampil dalam keadaan abu-abu dengan label "habis" dan tidak bisa dipilih. Desain koleksi yang memakai manik habis ditandai "sementara habis".
@@ -167,6 +175,8 @@ Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingk
 4. Kartu packaging berisi **dua gelang** pada satu kartu foto.
 
 Ukuran pergelangan diisi terpisah untuk tiap gelang.
+
+Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasangan jadi (7.2), tanpa "Buat pasangannya".
 
 ### 7.6 Kartu packaging
 
