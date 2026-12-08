@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { getCatalog } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import type { CardChoice } from '@/builder/reducer';
-import { CARD } from '@/card/config';
+import { CARD, CARD_LAYOUT as L } from '@/card/config';
 import BraceletView from './BraceletView';
 import { StitchArt } from './StitchArt';
 
@@ -15,24 +15,23 @@ interface Props {
   scale?: number; // piksel per mm
 }
 
-const PHOTO_TOP_MM = CARD.holeTopMm + 22;
-const RING_RATIO = 0.78;      // diameter gelang terhadap lebar kartu
-const HOLE_W_MM = 5;
-const HOLE_H_MM = 2.4;
-
 export default function CardPreview({ strands, card, catalog = getCatalog(), scale = 4 }: Props) {
   const [failedUrl, setFailedUrl] = useState<string>();
   const mm = (v: number) => v * scale;
   const width = mm(CARD.widthMm);
   const couple = strands.length > 1;
-  const ring = Math.round(width * (couple ? 0.56 : RING_RATIO));
-  const ringTop = mm(CARD.holeTopMm + HOLE_H_MM / 2) - ring * 0.04; // puncak cincin lewat lubang
+  const ring = Math.round(width * (couple ? L.coupleRingWidthRatio : L.ringWidthRatio));
+  const ringTop = mm(CARD.heightMm * L.ringTopRatio);
+  const photoTop = mm(CARD.heightMm * L.photoTopRatio);
+  const holeCx = width / 2;
+  const holeCy = mm(CARD.holeTopMm + L.holeHeightMm / 2);
   const photoD = mm(CARD.photoDiameterMm);
   const crop = card.crop ?? { x: 0, y: 0, zoom: 1 };
   const showPhoto = card.kind === 'foto';
   const broken = !card.photoUrl || failedUrl === card.photoUrl;
-  const textTop = mm(PHOTO_TOP_MM + CARD.photoDiameterMm) + 6;
-  const overlap = couple ? ring * 0.1 : 0;
+  const textTop = photoTop + photoD + 6;
+  const overlap = couple ? ring * L.coupleOverlapRatio : 0;
+  const ringLeft = (i: number) => (couple ? (i === 0 ? holeCx - ring + overlap : holeCx - overlap) : (width - ring) / 2);
 
   return (
     <div
@@ -43,11 +42,11 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
     >
       <div
         className="absolute rounded-full border border-[#E2D4C8] bg-white"
-        style={{ width: mm(HOLE_W_MM), height: mm(HOLE_H_MM), top: mm(CARD.holeTopMm), left: '50%', transform: 'translateX(-50%)' }}
+        style={{ width: mm(L.holeWidthMm), height: mm(L.holeHeightMm), top: mm(CARD.holeTopMm), left: '50%', transform: 'translateX(-50%)' }}
       />
       <div
         className="absolute flex items-center justify-center overflow-hidden rounded-full bg-soft"
-        style={{ width: photoD, height: photoD, top: mm(PHOTO_TOP_MM), left: (width - photoD) / 2 }}
+        style={{ width: photoD, height: photoD, top: photoTop, left: (width - photoD) / 2 }}
       >
         {showPhoto ? (
           broken ? (
@@ -75,15 +74,13 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
           {card.text}
         </p>
       )}
+      <svg aria-hidden="true" className="absolute inset-0" width={width} height={mm(CARD.heightMm)} data-testid="hang-cord">
+        {strands.map((_, i) => (
+          <line key={i} x1={holeCx} y1={holeCy} x2={ringLeft(i) + ring / 2} y2={ringTop} stroke="#EE8DB0" strokeWidth={1} />
+        ))}
+      </svg>
       {strands.map((strand, i) => (
-        <div
-          key={i}
-          className="absolute"
-          style={{
-            top: ringTop,
-            left: couple ? (i === 0 ? width / 2 - ring + overlap : width / 2 - overlap) : (width - ring) / 2,
-          }}
-        >
+        <div key={i} data-testid="ring" className="absolute" style={{ top: ringTop, left: ringLeft(i) }}>
           <BraceletView strand={strand} catalog={catalog} size={ring} />
         </div>
       ))}

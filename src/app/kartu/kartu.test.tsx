@@ -153,3 +153,11 @@ test('/siap tanpa strand mengarahkan ke /rakit', () => {
   render(<SiapClient />);
   expect(replace).toHaveBeenCalledWith('/rakit');
 });
+
+test('cincin menutupi bagian bawah foto dan tergantung dengan tali', () => {
+  render(<CardPreview strands={[strand, strand]} card={{ kind: 'foto', photoUrl: 'blob:x' }} />);
+  const photoTop = parseFloat((document.querySelector('img[src="blob:x"]')!.parentElement as HTMLElement).style.top);
+  const rings = screen.getAllByTestId('ring');
+  for (const r of rings) expect(parseFloat(r.style.top)).toBeGreaterThan(photoTop);
+  expect(screen.getByTestId('hang-cord').querySelectorAll('line')).toHaveLength(2);
+});

@@ -43,6 +43,8 @@ export async function compressImage(file: File, max: number = MAX_SIDE): Promise
     canvas.height = size.h;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas tidak tersedia');
+    ctx.fillStyle = '#fff'; // JPEG tanpa alfa: PNG/WebP transparan jangan jadi hitam
+    ctx.fillRect(0, 0, size.w, size.h);
     ctx.drawImage(source, 0, 0, size.w, size.h);
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(b => (b ? resolve(b) : reject(new Error('gagal membuat JPEG'))), 'image/jpeg', JPEG_QUALITY);
