@@ -28,7 +28,7 @@ export default function TaliClient() {
       const catalog = getCatalog();
       const ids = catalog.beads.filter(b => b.layer === 'dasar' && b.available).slice(0, 2).map(b => b.id);
       const strand = buildBase({ cordId, wristCm, items: [] }, ids, 'seling', catalog);
-      dispatch({ type: 'start', mode: 'single', strand, source: { kind: 'nol' } });
+      dispatch({ type: 'start', mode: params.get('mode') === 'couple' ? 'couple' : 'single', strand, source: { kind: 'nol' } });
     }
     const sep = next.includes('?') ? '&' : '?';
     router.push(`${next}${sep}cord=${encodeURIComponent(cordId)}&wrist=${wristCm}`);

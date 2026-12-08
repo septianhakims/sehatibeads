@@ -9,26 +9,29 @@ import LengthMeter from '@/components/LengthMeter';
 import PatternSheet from '@/components/PatternSheet';
 import WordSheet from '@/components/WordSheet';
 import Toast from '@/components/Toast';
+import Sheet from '@/components/Sheet';
+import CordPicker from '@/components/CordPicker';
 import { lengthStatus } from '@/bracelet/length';
 import { useBuilder } from '@/builder/store';
 import { findBead, getCatalog } from '@/catalog';
 import type { Bead, Catalog, Strand } from '@/catalog';
 
 const TOAST_MS = 3000;
-type Sheet = 'pola' | 'kata' | null;
+type SheetKind = 'pola' | 'kata' | 'ukuran' | null;
 // Mode titik sisip: memasang hiasan baru, atau memindahkan item yang sudah ada.
 type GapMode = { kind: 'pasang'; beadId: string } | { kind: 'pindah'; uid: string } | null;
 
 const btn = 'min-h-11 rounded-full border border-ink/20 px-4 text-[15px] font-semibold text-ink disabled:opacity-40';
 
-// Badan editor untuk satu gelang; Task 13 membungkusnya dengan tab Gelang 1/2.
+// Badan editor untuk satu gelang; EditorClient membungkusnya dengan tab Gelang 1/2 di mode couple.
 export default function EditorBody({ strand, catalog = getCatalog() }: { strand: Strand; catalog?: Catalog }) {
   const router = useRouter();
   const dispatch = useBuilder(s => s.dispatch);
   const message = useBuilder(s => s.message);
+  const allPas = useBuilder(s => s.strands.every(x => lengthStatus(x, catalog).state === 'pas') && (s.mode !== 'couple' || s.strands.length === 2));
   const canUndo = useBuilder(s => s.history.length > 0);
   const [tab, setTab] = useState<TrayTab>('dasar');
-  const [sheet, setSheet] = useState<Sheet>(null);
+  const [sheet, setSheet] = useState<SheetKind>(null);
   const [selectedUid, setSelectedUid] = useState<string>();
   const [menuUid, setMenuUid] = useState<string>();
   const [gapMode, setGapMode] = useState<GapMode>(null);
@@ -77,6 +80,17 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
   return (
     <div className="flex flex-col gap-4 pb-6">
       <div className="sticky top-0 z-10 flex flex-col items-center gap-2 bg-white pb-2 pt-2">
+        <div className="relative flex w-full justify-center">
+          <button
+            type="button"
+            aria-label="Ubah tali & ukuran"
+            onClick={() => setSheet('ukuran')}
+            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 text-ink"
+          >
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8l3-3 15 15-3 3z" /><path d="M7 9l2 2M10 12l2 2M13 15l2 2" />
+            </svg>
+          </button>
         <BraceletView
           strand={strand}
           catalog={catalog}
@@ -85,6 +99,7 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
           onBeadTap={gapMode ? undefined : tapBeadOnRing}
           onGapTap={gapMode ? tapGap : undefined}
         />
+        </div>
         <LengthMeter {...status} />
       </div>
 
@@ -120,7 +135,7 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
 
       <button
         type="button"
-        disabled={status.state !== 'pas'}
+        disabled={!allPas}
         onClick={() => router.push('/kartu')}
         className="min-h-12 w-full rounded-full bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-40"
       >
@@ -133,6 +148,18 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
           onClose={() => setSheet(null)}
           onApply={(beadIds, pattern) => { dispatch({ type: 'applyPattern', beadIds, pattern }); setSelectedUid(undefined); setSheet(null); }}
         />
+      )}
+      {sheet === 'ukuran' && (
+        <Sheet title="Tali & ukuran" onClose={() => setSheet(null)}>
+          <CordPicker
+            catalog={catalog}
+            value={{ cordId: strand.cordId, wristCm: strand.wristCm }}
+            onChange={next => {
+              if (next.cordId !== undefined) dispatch({ type: 'setCord', cordId: next.cordId });
+              if (next.wristCm !== undefined) dispatch({ type: 'setWrist', wristCm: next.wristCm });
+            }}
+          />
+        </Sheet>
       )}
       {sheet === 'kata' && (
         <WordSheet

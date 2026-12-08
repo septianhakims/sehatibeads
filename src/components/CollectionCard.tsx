@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import BraceletView from '@/components/BraceletView';
-import { findBead } from '@/catalog';
+import { hasUnavailableBead } from '@/catalog/availability';
 import type { Catalog, CollectionDesign } from '@/catalog';
 
 const rupiah = new Intl.NumberFormat('id-ID');
 
-export default function CollectionCard({ design, catalog }: { design: CollectionDesign; catalog: Catalog }) {
-  const soldOut = design.strand.items.some(it => !findBead(catalog, it.beadId).available);
+export default function CollectionCard({ design, catalog, href }: { design: CollectionDesign; catalog: Catalog; href?: string }) {
+  const soldOut = hasUnavailableBead(design.strand, catalog);
   return (
     <Link
-      href={`/koleksi/${design.slug}`}
+      href={href ?? `/koleksi/${design.slug}`}
       className="flex flex-col items-center gap-2 rounded-2xl bg-soft px-4 py-5 text-center"
     >
       <BraceletView strand={design.strand} catalog={catalog} size={120} />

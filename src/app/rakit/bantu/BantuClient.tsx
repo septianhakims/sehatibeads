@@ -24,6 +24,7 @@ export default function BantuClient() {
   const params = useSearchParams();
   const dispatch = useBuilder(s => s.dispatch);
   const catalog = getCatalog();
+  const isCouple = params.get('mode') === 'couple';
 
   const cordParam = params.get('cord');
   const wristParam = Number(params.get('wrist'));
@@ -32,10 +33,10 @@ export default function BantuClient() {
   const valid = cordOk && wristOk && cordParam !== null;
 
   useEffect(() => {
-    if (!valid) router.replace('/rakit/tali?next=/rakit/bantu');
-  }, [valid, router]);
+    if (!valid) router.replace(isCouple ? `/rakit/tali?next=${encodeURIComponent('/rakit/bantu?mode=couple')}` : '/rakit/tali?next=/rakit/bantu');
+  }, [valid, isCouple, router]);
 
-  const [vibe, setVibe] = useState<Vibe>();
+  const [vibe, setVibe] = useState<Vibe | undefined>(isCouple ? 'couple' : undefined);
   const [favorite, setFavorite] = useState<string>();
   const [name, setName] = useState('');
   const [shown, setShown] = useState<Strand[]>([]);
@@ -54,7 +55,7 @@ export default function BantuClient() {
   }
 
   function pick(strand: Strand) {
-    dispatch({ type: 'start', mode: vibe === 'couple' ? 'couple' : 'single', strand, source: { kind: 'bantu' } });
+    dispatch({ type: 'start', mode: isCouple || vibe === 'couple' ? 'couple' : 'single', strand, source: { kind: 'bantu' } });
     router.push('/rakit/editor');
   }
 
