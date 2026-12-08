@@ -77,6 +77,13 @@ export function insertWordCentered(strand: Strand, text: string, catalog: Catalo
   return { ok: true, strand: { ...r.strand, items } };
 }
 
+// Cek kata sebelum dipakai, dengan aturan yang sama seperti insertWordCentered:
+// semua huruf ada dan tersedia, dan kata muat di gelang ini.
+export function checkWord(text: string, strand: Strand, catalog: Catalog): { ok: true } | Extract<EditResult, { ok: false }> {
+  const r = insertWordCentered(strand, text, catalog);
+  return r.ok ? { ok: true } : r;
+}
+
 // Item grup dalam urutan baca. Grup yang melintasi sambungan (tidak bersambung di array tapi
 // bersambung secara melingkar) diputar agar mulai dari huruf pertamanya, yaitu item tepat
 // setelah celah pada indeks grup.

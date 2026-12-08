@@ -273,3 +273,50 @@ test('/rakit/bantu: ukuran di luar rentang atau di luar langkah dialihkan', asyn
   render(<BantuClient />);
   await waitFor(() => expect(replace).toHaveBeenCalled());
 });
+
+test('/rakit/bantu: usulan disembunyikan saat jawaban berubah', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('cord=senar&wrist=16');
+  render(<BantuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kalem' }));
+  await user.click(screen.getByRole('button', { name: 'Pink' }));
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  expect(screen.getAllByRole('button', { name: 'Pakai desain ini' })).toHaveLength(3);
+  await user.click(screen.getByRole('button', { name: 'Couple' }));
+  expect(screen.queryByRole('button', { name: 'Pakai desain ini' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  await user.click(screen.getByRole('button', { name: 'Mint' }));
+  expect(screen.queryByRole('button', { name: 'Pakai desain ini' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  await user.type(screen.getByLabelText(/Nama atau inisial/), 'A');
+  expect(screen.queryByRole('button', { name: 'Pakai desain ini' })).not.toBeInTheDocument();
+});
+
+test('/rakit/bantu: nama yang tidak bisa dipakai diberi catatan, usulan tetap tampil', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('cord=senar&wrist=16');
+  render(<BantuClient />);
+  const input = screen.getByLabelText(/Nama atau inisial/);
+  expect(input).toHaveAttribute('maxLength', '12');
+  await user.click(screen.getByRole('button', { name: 'Kalem' }));
+  await user.click(screen.getByRole('button', { name: 'Pink' }));
+  await user.type(input, 'Nara❤');
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  expect(screen.getByText('Nama tidak dipakai — Huruf ini belum tersedia: ❤')).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: 'Pakai desain ini' })).toHaveLength(3);
+  await user.click(screen.getAllByRole('button', { name: 'Pakai desain ini' })[0]);
+  expect(useBuilder.getState().strands[0].items.some(i => i.groupId)).toBe(false);
+});
+
+test('/rakit/bantu: nama yang valid dipakai tanpa catatan', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('cord=senar&wrist=16');
+  render(<BantuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kalem' }));
+  await user.click(screen.getByRole('button', { name: 'Pink' }));
+  await user.type(screen.getByLabelText(/Nama atau inisial/), 'Nara');
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  expect(screen.queryByText(/Nama tidak dipakai/)).not.toBeInTheDocument();
+  await user.click(screen.getAllByRole('button', { name: 'Pakai desain ini' })[0]);
+  expect(useBuilder.getState().strands[0].items.filter(i => i.groupId)).toHaveLength(4);
+});

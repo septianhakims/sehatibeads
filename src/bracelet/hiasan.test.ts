@@ -2,7 +2,7 @@ import { sampleCatalog } from '@/catalog/sample';
 import { buildBase } from './pattern';
 import { lengthStatus } from './length';
 import { strandOf } from './test-utils';
-import { ERROR_TEXT, insertWord, insertWordCentered, moveItem, placeHiasan, removeItem, seamGroup } from './hiasan';
+import { ERROR_TEXT, checkWord, insertWord, insertWordCentered, moveItem, placeHiasan, removeItem, seamGroup } from './hiasan';
 import type { Strand } from '@/catalog';
 
 const letters = (s: Strand, from = 0, n = s.items.length) =>
@@ -130,4 +130,11 @@ test('insertWordCentered gagal saat mengganti: gelang tidak berubah', () => {
   const s = centred(mk(), 'NARA');
   expect(insertWordCentered(s, 'X❤', sampleCatalog)).toEqual({ ok: false, reason: 'huruf-tidak-ada', missing: ['❤'] });
   expect(insertWordCentered(s, '  ', sampleCatalog)).toEqual({ ok: true, strand: s });
+});
+test('checkWord: huruf tersedia dan muat di gelang', () => {
+  const empty = strandOf('senar', 16, []);
+  expect(checkWord('Nara', empty, sampleCatalog)).toEqual({ ok: true });
+  expect(checkWord('Nara❤', empty, sampleCatalog)).toEqual({ ok: false, reason: 'huruf-tidak-ada', missing: ['❤'] });
+  const wide = { ...sampleCatalog, beads: sampleCatalog.beads.map(b => (b.category === 'huruf' ? { ...b, widthMm: 20 } : b)) };
+  expect(checkWord('ABCDEFGHIJ', empty, wide)).toEqual({ ok: false, reason: 'terlalu-panjang' });
 });

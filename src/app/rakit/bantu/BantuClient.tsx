@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Shell from '@/components/Shell';
 import BraceletView from '@/components/BraceletView';
+import { ERROR_TEXT, checkWord } from '@/bracelet/hiasan';
 import { suggestDesigns } from '@/bracelet/suggest';
 import type { Vibe } from '@/bracelet/suggest';
 import { useBuilder } from '@/builder/store';
@@ -15,6 +16,20 @@ const VIBES: { id: Vibe; label: string }[] = [
   { id: 'ceria', label: 'Ceria' },
   { id: 'couple', label: 'Couple' },
 ];
+
+const NAME_MAX = 12;
+
+type Mode = 'single' | 'couple';
+// Usulan beserta mode saat "Lihat usulan" ditekan, agar "Pakai desain ini" tidak memakai jawaban baru.
+interface Shown { strands: Strand[]; mode: Mode; note?: string }
+
+function nameNote(r: Exclude<ReturnType<typeof checkWord>, { ok: true }>): string {
+  const why =
+    r.reason === 'huruf-tidak-ada' ? ERROR_TEXT['huruf-tidak-ada'] + (r.missing ?? []).join(', ')
+      : r.reason === 'terlalu-panjang' ? 'terlalu panjang untuk gelang ini'
+        : ERROR_TEXT.habis;
+  return `Nama tidak dipakai — ${why}`;
+}
 
 const chip = (on: boolean) =>
   `min-h-11 rounded-full border px-4 text-[15px] font-semibold ${on ? 'border-accent bg-soft text-ink' : 'border-ink/20 text-ink'}`;
@@ -36,10 +51,14 @@ export default function BantuClient() {
     if (!valid) router.replace(isCouple ? `/rakit/tali?next=${encodeURIComponent('/rakit/bantu?mode=couple')}` : '/rakit/tali?next=/rakit/bantu');
   }, [valid, isCouple, router]);
 
-  const [vibe, setVibe] = useState<Vibe | undefined>(isCouple ? 'couple' : undefined);
-  const [favorite, setFavorite] = useState<string>();
-  const [name, setName] = useState('');
-  const [shown, setShown] = useState<Strand[]>([]);
+  const [vibe, setVibeRaw] = useState<Vibe | undefined>(isCouple ? 'couple' : undefined);
+  const [favorite, setFavoriteRaw] = useState<string>();
+  const [name, setNameRaw] = useState('');
+  const [shown, setShown] = useState<Shown>();
+  // Jawaban berubah: usulan lama tidak berlaku lagi.
+  const setVibe = (v: Vibe) => { setVibeRaw(v); setShown(undefined); };
+  const setFavorite = (id: string) => { setFavoriteRaw(id); setShown(undefined); };
+  const setName = (v: string) => { setNameRaw(v); setShown(undefined); };
 
   const dasar = useMemo(() => catalog.beads.filter(b => b.layer === 'dasar' && b.available), [catalog]);
 
@@ -48,14 +67,17 @@ export default function BantuClient() {
   function suggest() {
     if (!vibe || !favorite || cordParam === null) return;
     const trimmed = name.trim();
-    setShown(suggestDesigns(
-      { vibe, favoriteBeadId: favorite, ...(trimmed ? { name: trimmed } : {}), cordId: cordParam, wristCm: wristParam },
+    const check = trimmed ? checkWord(trimmed, { cordId: cordParam, wristCm: wristParam, items: [] }, catalog) : { ok: true as const };
+    const strands = suggestDesigns(
+      { vibe, favoriteBeadId: favorite, ...(trimmed && check.ok ? { name: trimmed } : {}), cordId: cordParam, wristCm: wristParam },
       catalog,
-    ));
+    );
+    setShown({ strands, mode: isCouple || vibe === 'couple' ? 'couple' : 'single', ...(check.ok ? {} : { note: nameNote(check) }) });
   }
 
   function pick(strand: Strand) {
-    dispatch({ type: 'start', mode: isCouple || vibe === 'couple' ? 'couple' : 'single', strand, source: { kind: 'bantu' } });
+    if (!shown) return;
+    dispatch({ type: 'start', mode: shown.mode, strand, source: { kind: 'bantu' } });
     router.push('/rakit/editor');
   }
 
@@ -100,10 +122,13 @@ export default function BantuClient() {
           <input
             id="bantu-nama"
             type="text"
+            maxLength={NAME_MAX}
             value={name}
             onChange={e => setName(e.target.value)}
+            aria-describedby={shown?.note ? 'bantu-nama-catatan' : undefined}
             className="min-h-12 rounded-2xl border border-ink/20 px-4 text-ink"
           />
+          {shown?.note && <p id="bantu-nama-catatan" role="status" className="text-sm text-ink">{shown.note}</p>}
         </section>
 
         <button
@@ -115,9 +140,9 @@ export default function BantuClient() {
           Lihat usulan
         </button>
 
-        {shown.length > 0 && (
+        {shown && shown.strands.length > 0 && (
           <section aria-label="Usulan desain" className="flex flex-col gap-5">
-            {shown.map((strand, i) => (
+            {shown.strands.map((strand, i) => (
               <div key={i} className="flex flex-col items-center gap-3 rounded-2xl border border-ink/10 p-4">
                 <BraceletView strand={strand} catalog={catalog} size={200} />
                 <button
