@@ -120,6 +120,15 @@ describe('reducer', () => {
     expect(s.history).toHaveLength(1);
   });
 
+  test('insertWord terpusat mengganti kata di sambungan; undo mengembalikan kata lama', () => {
+    const s1 = reduce(start(), { type: 'insertWord', text: 'NARA', atIndex: -1 }, cat);
+    const s2 = reduce(s1, { type: 'insertWord', text: 'BOB', atIndex: -1 }, cat);
+    const ids = (s: typeof s1) => s.strands[0].items.filter(i => i.groupId).map(i => i.beadId);
+    expect(ids(s2)).toEqual(['huruf-b', 'huruf-b', 'huruf-o']); // B | B O: dua huruf pertama di akhir array
+    expect(s2.history).toHaveLength(2);
+    expect(reduce(s2, { type: 'undo' }, cat).strands).toEqual(s1.strands);
+  });
+
   test('start resets history', () => {
     const s = reduce(start(), { type: 'clear' }, cat);
     expect(s.history).toHaveLength(1);

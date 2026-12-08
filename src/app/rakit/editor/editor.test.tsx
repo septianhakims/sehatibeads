@@ -198,3 +198,26 @@ test('alur lengkap: Isi pola, pasang Ikan, ketik NARA, Lanjut aktif saat pas', a
   expect(screen.getByRole('button', { name: 'Lanjut' })).toBeEnabled();
   expect(screen.getByText('pas')).toBeInTheDocument();
 });
+
+test('kata di sambungan: Ketik nama terisi kata itu dan tombolnya Ganti', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  await user.click(screen.getByRole('tab', { name: 'Hiasan' }));
+  await user.click(screen.getByRole('button', { name: 'Ketik nama' }));
+  expect(screen.getByLabelText('Nama atau kata')).toHaveValue('');
+  await user.type(screen.getByLabelText('Nama atau kata'), 'NARA');
+  await user.click(screen.getByRole('button', { name: 'Masukkan' }));
+  await user.click(screen.getByRole('button', { name: 'Ketik nama' }));
+  const input = screen.getByLabelText('Nama atau kata');
+  expect(input).toHaveValue('NARA');
+  expect(screen.queryByRole('button', { name: 'Masukkan' })).not.toBeInTheDocument();
+  await user.clear(input);
+  await user.type(input, 'Bob');
+  await user.click(screen.getByRole('button', { name: 'Ganti' }));
+  const ids = items().filter(i => i.groupId).map(i => i.beadId);
+  expect(ids).toEqual(['huruf-b', 'huruf-b', 'huruf-o']);
+  await user.click(screen.getByRole('button', { name: /Undo/ }));
+  expect(items().filter(i => i.groupId).map(i => i.beadId)).toEqual(['huruf-r', 'huruf-a', 'huruf-n', 'huruf-a']);
+});

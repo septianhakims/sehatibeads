@@ -39,12 +39,13 @@ test('total lebar tiap koleksi pas untuk 16 cm (167-173 mm)', () => {
     expect(total).toBeLessThanOrEqual(173);
   }
 });
-test('nara memuat N-A-R-A berurutan dengan satu groupId', () => {
+test('nara memuat N-A-R-A berurutan (melingkar, terpusat di sambungan) dengan satu groupId', () => {
   const nara = sampleCatalog.collections.find(c => c.slug === 'nara')!;
-  const ids = nara.strand.items.map(i => i.beadId);
+  const ring = [...nara.strand.items, ...nara.strand.items]; // gelang melingkar: akhir array bersambung ke awal
+  const ids = ring.map(i => i.beadId);
   const at = ids.findIndex((_, i) => ids.slice(i, i + 4).join() === 'huruf-n,huruf-a,huruf-r,huruf-a');
-  expect(at).toBeGreaterThanOrEqual(0);
-  const groups = new Set(nara.strand.items.slice(at, at + 4).map(i => i.groupId));
+  expect(at).toBe(nara.strand.items.length - 2);
+  const groups = new Set(ring.slice(at, at + 4).map(i => i.groupId));
   expect(groups.size).toBe(1);
   expect([...groups][0]).toBeTruthy();
 });

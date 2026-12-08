@@ -61,9 +61,14 @@ export function insertWord(strand: Strand, text: string, atIndex: number, catalo
 }
 
 // Kata terpusat di indeks 0: ceil(n/2) huruf pertama pindah ke akhir array.
+// Kalau sudah ada kata di sambungan (grup memuat item pertama dan terakhir), kata itu diganti.
 export function insertWordCentered(strand: Strand, text: string, catalog: Catalog): EditResult {
-  const r = insertWord(strand, text, 0, catalog);
+  const seam = seamGroup(strand);
+  const gone = new Set(seam?.map(i => i.uid));
+  const base = seam ? { ...strand, items: strand.items.filter(i => !gone.has(i.uid)) } : strand;
+  const r = insertWord(base, text, 0, catalog);
   if (!r.ok) return r;
+  if (r.strand === base) return { ok: true, strand }; // teks kosong: tidak ada yang berubah
   const first = r.strand.items[0];
   if (!first || !first.groupId) return r;
   const n = r.strand.items.filter(i => i.groupId === first.groupId).length;
@@ -72,11 +77,31 @@ export function insertWordCentered(strand: Strand, text: string, catalog: Catalo
   return { ok: true, strand: { ...r.strand, items } };
 }
 
-// Item beserta seluruh grupnya (kalau punya groupId).
+// Item grup dalam urutan baca. Grup yang melintasi sambungan (tidak bersambung di array tapi
+// bersambung secara melingkar) diputar agar mulai dari huruf pertamanya, yaitu item tepat
+// setelah celah pada indeks grup.
+function orderedGroup(strand: Strand, groupId: string): StrandItem[] {
+  const idx: number[] = [];
+  strand.items.forEach((it, i) => { if (it.groupId === groupId) idx.push(i); });
+  const breaks = idx.flatMap((v, k) => (k > 0 && v !== idx[k - 1] + 1 ? [k] : []));
+  const wraps = breaks.length === 1 && idx[0] === 0 && idx[idx.length - 1] === strand.items.length - 1;
+  const order = wraps ? [...idx.slice(breaks[0]), ...idx.slice(0, breaks[0])] : idx;
+  return order.map(i => strand.items[i]);
+}
+
+// Item beserta seluruh grupnya (kalau punya groupId), dalam urutan baca.
 function groupOf(strand: Strand, uid: string): StrandItem[] | null {
   const target = strand.items.find(i => i.uid === uid);
   if (!target) return null;
-  return target.groupId ? strand.items.filter(i => i.groupId === target.groupId) : [target];
+  return target.groupId ? orderedGroup(strand, target.groupId) : [target];
+}
+
+// Kata yang melintasi sambungan (memuat item pertama dan terakhir array), dalam urutan baca.
+export function seamGroup(strand: Strand): StrandItem[] | null {
+  const first = strand.items[0];
+  const last = strand.items[strand.items.length - 1];
+  if (!first?.groupId || first.groupId !== last.groupId) return null;
+  return orderedGroup(strand, first.groupId);
 }
 
 // toIndex = indeks tujuan pada array setelah grup dicabut.

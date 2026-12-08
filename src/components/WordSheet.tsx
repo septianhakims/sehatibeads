@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Sheet from './Sheet';
 
-interface Props { onSubmit: (text: string) => void; onClose: () => void }
+// initial = kata yang sudah ada di sambungan; kalau ada, kata itu diganti (tombol "Ganti").
+interface Props { onSubmit: (text: string) => void; onClose: () => void; initial?: string }
 
-export default function WordSheet({ onSubmit, onClose }: Props) {
-  const [text, setText] = useState('');
+export default function WordSheet({ onSubmit, onClose, initial }: Props) {
+  const [text, setText] = useState(initial ?? '');
   return (
     <Sheet title="Ketik nama" onClose={onClose}>
       <form
@@ -27,7 +28,7 @@ export default function WordSheet({ onSubmit, onClose }: Props) {
           disabled={!text.trim()}
           className="min-h-12 w-full rounded-full bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-40"
         >
-          Masukkan
+          {initial ? 'Ganti' : 'Masukkan'}
         </button>
       </form>
     </Sheet>

@@ -20,8 +20,11 @@ export function rotationFor(uid: string): number {
 }
 
 // Sudut batas sebelum item ke-i diukur dari kumulatif mm (dipakai juga untuk titik sisip).
+// Sudut berkurang seiring indeks: di layar (y ke bawah) indeks naik berlawanan arah jarum jam,
+// jadi di titik bawah urutan kiri ke kanan adalah akhir array, sambungan, lalu indeks 0.
+// Ini cocok dengan insertWordCentered yang menaruh ceil(n/2) huruf pertama di akhir array.
 export function angleAt(startAngleRad: number, cumulativeMm: number, totalMm: number): number {
-  return startAngleRad + (2 * Math.PI * cumulativeMm) / totalMm;
+  return startAngleRad - (2 * Math.PI * cumulativeMm) / totalMm;
 }
 
 export function layoutRing(strand: Strand, catalog: Catalog, radiusPx: number, startAngleRad: number = Math.PI / 2): Placed[] {

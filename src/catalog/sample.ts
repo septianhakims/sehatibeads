@@ -36,10 +36,11 @@ const ornamentBeads: Bead[] = [
 ];
 
 // CONTOH — ganti dengan data asli
-const items = (slug: string, ids: string[], groupAt?: [number, number, string]): StrandItem[] =>
+// group: [indeks-indeks item dalam grup, groupId]
+const items = (slug: string, ids: string[], group?: [number[], string]): StrandItem[] =>
   ids.map((beadId, i) => {
     const item: StrandItem = { uid: `${slug}-${i}`, beadId };
-    if (groupAt && i >= groupAt[0] && i < groupAt[0] + groupAt[1]) item.groupId = groupAt[2];
+    if (group && group[0].includes(i)) item.groupId = group[1];
     return item;
   });
 
@@ -70,12 +71,13 @@ const collections: CollectionDesign[] = [
   },
   {
     // N A R A (4 x 6) + hati 8 + 46 manik x 3 = 170
+    // Kata terpusat di sambungan seperti insertWordCentered: "R A" di awal array, "N A" di akhir.
     slug: 'nara', name: 'Nara', description: 'Nama NARA dirangkai di antara manik krem dan mint.',
     strand: {
       cordId: 'senar', wristCm: 16,
       items: items('nara', [
-        ...repeat(['krem', 'mint'], 23), 'huruf-n', 'huruf-a', 'huruf-r', 'huruf-a', 'hati', ...repeat(['krem', 'mint'], 23),
-      ], [23, 4, 'nara-nama']),
+        'huruf-r', 'huruf-a', ...repeat(['krem', 'mint'], 23), 'hati', ...repeat(['krem', 'mint'], 23), 'huruf-n', 'huruf-a',
+      ], [[0, 1, 49, 50], 'nara-nama']),
     },
     priceIdr: null,
   },

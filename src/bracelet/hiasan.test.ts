@@ -2,8 +2,16 @@ import { sampleCatalog } from '@/catalog/sample';
 import { buildBase } from './pattern';
 import { lengthStatus } from './length';
 import { strandOf } from './test-utils';
-import { ERROR_TEXT, insertWord, insertWordCentered, moveItem, placeHiasan, removeItem } from './hiasan';
+import { ERROR_TEXT, insertWord, insertWordCentered, moveItem, placeHiasan, removeItem, seamGroup } from './hiasan';
+import type { Strand } from '@/catalog';
 
+const letters = (s: Strand, from = 0, n = s.items.length) =>
+  s.items.slice(from, from + n).map(i => sampleCatalog.beads.find(b => b.id === i.beadId)?.letter ?? '.').join('');
+const centred = (s: Strand, text: string) => {
+  const r = insertWordCentered(s, text, sampleCatalog);
+  if (!r.ok) throw new Error('gagal');
+  return r.strand;
+};
 const mk = () => buildBase(strandOf('senar', 16, []), ['pink', 'mutiara'], 'seling', sampleCatalog);
 
 test('placeHiasan menyisipkan dan panjang tetap pas', () => {
@@ -88,4 +96,38 @@ test('ERROR_TEXT', () => {
   expect(ERROR_TEXT['terlalu-panjang']).toBe('Gelangnya sudah penuh. Hapus satu hiasan dulu ya.');
   expect(ERROR_TEXT.habis).toBe('Yah, manik ini lagi habis.');
   expect(ERROR_TEXT['huruf-tidak-ada']).toBe('Huruf ini belum tersedia: ');
+});
+test('moveItem pada kata yang melintasi sambungan menjaga urutan huruf', () => {
+  const s = centred(mk(), 'NARA');
+  const moved = moveItem(s, s.items[0].uid, 20, sampleCatalog);
+  expect(letters(moved, 20, 4)).toBe('NARA');
+  expect(moved.items.filter(i => i.groupId)).toHaveLength(4);
+  expect(moved.items).toHaveLength(s.items.length);
+});
+test('seamGroup mengembalikan kata di sambungan sesuai urutan baca', () => {
+  const s = centred(mk(), 'NARA');
+  expect(seamGroup(s)?.map(i => i.beadId)).toEqual(['huruf-n', 'huruf-a', 'huruf-r', 'huruf-a']);
+  expect(seamGroup(mk())).toBeNull();
+  expect(seamGroup(moveItem(s, s.items[0].uid, 20, sampleCatalog))).toBeNull();
+});
+test('insertWordCentered mengganti kata yang sudah ada di sambungan', () => {
+  const s = centred(centred(mk(), 'NARA'), 'BOB');
+  expect(s.items.some(i => i.beadId === 'huruf-n' || i.beadId === 'huruf-r')).toBe(false);
+  expect(new Set(s.items.filter(i => i.groupId).map(i => i.groupId)).size).toBe(1);
+  expect(seamGroup(s)?.map(i => i.beadId)).toEqual(['huruf-b', 'huruf-o', 'huruf-b']);
+  expect(lengthStatus(s, sampleCatalog).state).toBe('pas');
+});
+test('insertWordCentered tidak menyentuh kata di tempat lain', () => {
+  const nara = centred(mk(), 'NARA');
+  const away = moveItem(nara, nara.items[0].uid, 20, sampleCatalog);
+  const s = centred(away, 'AB');
+  const at = s.items.findIndex(i => i.beadId === 'huruf-n');
+  expect(letters(s, at, 4)).toBe('NARA');
+  expect(seamGroup(s)?.map(i => i.beadId)).toEqual(['huruf-a', 'huruf-b']);
+  expect(lengthStatus(s, sampleCatalog).state).toBe('pas');
+});
+test('insertWordCentered gagal saat mengganti: gelang tidak berubah', () => {
+  const s = centred(mk(), 'NARA');
+  expect(insertWordCentered(s, 'X❤', sampleCatalog)).toEqual({ ok: false, reason: 'huruf-tidak-ada', missing: ['❤'] });
+  expect(insertWordCentered(s, '  ', sampleCatalog)).toEqual({ ok: true, strand: s });
 });

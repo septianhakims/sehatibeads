@@ -12,6 +12,7 @@ import Toast from '@/components/Toast';
 import Sheet from '@/components/Sheet';
 import CordPicker from '@/components/CordPicker';
 import { lengthStatus } from '@/bracelet/length';
+import { seamGroup } from '@/bracelet/hiasan';
 import { useBuilder } from '@/builder/store';
 import { findBead, getCatalog } from '@/catalog';
 import type { Bead, Catalog, Strand } from '@/catalog';
@@ -44,6 +45,7 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
 
   const status = lengthStatus(strand, catalog);
   const menuItem = strand.items.find(it => it.uid === menuUid);
+  const seamWord = seamGroup(strand)?.map(it => findBead(catalog, it.beadId).letter ?? '').join('');
 
   function pickBead(bead: Bead) {
     if (tab === 'dasar') {
@@ -163,6 +165,7 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
       )}
       {sheet === 'kata' && (
         <WordSheet
+          initial={seamWord || undefined}
           onClose={() => setSheet(null)}
           onSubmit={text => { dispatch({ type: 'insertWord', text, atIndex: -1 }); setSheet(null); }}
         />

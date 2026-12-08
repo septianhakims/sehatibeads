@@ -28,3 +28,11 @@ test('strand kosong dengan onGapTap punya tepat satu tombol sisip', () => {
   render(<BraceletView strand={strandOf('senar', 16, [])} catalog={sampleCatalog} size={240} onGapTap={() => {}} />);
   expect(screen.getAllByRole('button')).toHaveLength(1);
 });
+
+test('titik sisip mengikuti arah cincin: gap 1 di kanan titik bawah', () => {
+  render(<BraceletView strand={strandOf('senar', 16, Array(10).fill('pink'))} catalog={sampleCatalog} size={240} onGapTap={() => {}} />);
+  const left = (name: string) => parseFloat(screen.getByRole('button', { name }).style.left);
+  expect(left('Sisipkan di posisi 1')).toBeCloseTo(120);
+  expect(left('Sisipkan di posisi 2')).toBeGreaterThan(120);
+  expect(left('Sisipkan di posisi 10')).toBeLessThan(120);
+});
