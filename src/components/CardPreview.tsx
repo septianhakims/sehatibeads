@@ -7,7 +7,7 @@ import type { CardChoice } from '@/builder/reducer';
 import { CARD, CARD_LAYOUT as L } from '@/card/config';
 import { photoStyle } from '@/card/crop';
 import BraceletView from './BraceletView';
-import { StitchArt } from './StitchArt';
+import KartuBiasaPreview from './KartuBiasaPreview';
 import { useNaturalSize } from './PhotoCropper';
 
 interface Props {
@@ -30,13 +30,16 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
   const holeCy = mm(CARD.holeTopMm + L.holeHeightMm / 2);
   const photoD = mm(CARD.photoDiameterMm);
   const crop = card.crop ?? { x: 0, y: 0, zoom: 1 };
-  const showPhoto = card.kind === 'foto';
   const broken = !!card.photoUrl && failedUrl === card.photoUrl; // hanya bila foto gagal dimuat
   const ringBottom = ringTop + ring; // semua gelang sama ukuran dan sejajar
   const textTop = Math.min(ringBottom + mm(L.captionGapMm), mm(CARD.heightMm - L.captionHeightMm));
   const overlap = couple ? ring * L.coupleOverlapRatio : 0;
   const ringLeft = (i: number) => (couple ? (i === 0 ? holeCx - ring + overlap : holeCx - overlap) : (width - ring) / 2);
 
+  // Kartu biasa memakai desain bawaan Sehati Beads (gelang dililit di takik samping, tanpa tulisan custom).
+  if (card.kind === 'biasa') return <KartuBiasaPreview strands={strands} catalog={catalog} />;
+
+  // Kartu foto: tata letak sementara sampai desain kartu custom dari pemilik ada.
   return (
     <div
       role="img"
@@ -52,25 +55,21 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
         className="absolute flex items-center justify-center overflow-hidden rounded-full bg-soft"
         style={{ width: photoD, height: photoD, top: photoTop, left: (width - photoD) / 2 }}
       >
-        {showPhoto ? (
-          !card.photoUrl ? (
-            <span className="px-4 text-center text-xs text-ink/60">Unggah fotomu</span>
-          ) : broken ? (
-            <span className="px-4 text-center text-xs text-ink/60">Foto perlu diunggah ulang</span>
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element -- blob URL lokal; next/image tidak cocok
-            <img
-              src={card.photoUrl}
-              alt=""
-              draggable={false}
-              onLoad={nat.onLoad}
-              onError={() => setFailedUrl(card.photoUrl)}
-              className="object-cover"
-              style={photoStyle(crop, nat.w, nat.h, photoD)}
-            />
-          )
+        {!card.photoUrl ? (
+          <span className="px-4 text-center text-xs text-ink/60">Unggah fotomu</span>
+        ) : broken ? (
+          <span className="px-4 text-center text-xs text-ink/60">Foto perlu diunggah ulang</span>
         ) : (
-          <StitchArt kind="bow" width={photoD * 0.6} />
+          // eslint-disable-next-line @next/next/no-img-element -- blob URL lokal; next/image tidak cocok
+          <img
+            src={card.photoUrl}
+            alt=""
+            draggable={false}
+            onLoad={nat.onLoad}
+            onError={() => setFailedUrl(card.photoUrl)}
+            className="object-cover"
+            style={photoStyle(crop, nat.w, nat.h, photoD)}
+          />
         )}
       </div>
       {card.text && (

@@ -51,6 +51,8 @@ test('teks kartu dibatasi 24 karakter', async () => {
   const user = setup();
   startSingle();
   render(<KartuClient />);
+  expect(screen.queryByLabelText('Tulisan di kartu')).not.toBeInTheDocument(); // kartu biasa: desain bawaan
+  await user.click(screen.getByRole('button', { name: 'Kartu foto' }));
   await user.type(screen.getByLabelText('Tulisan di kartu'), 'a'.repeat(30));
   expect(screen.getByLabelText('Tulisan di kartu')).toHaveValue('a'.repeat(24));
   expect(card().text).toHaveLength(24);
@@ -158,11 +160,25 @@ test('CardPreview memakai geser yang sama dengan pemotong foto', () => {
   expect(img.style.transform).toMatch(/^translate\(-50%, -50%\) translate\(50px(, 0px)?\) scale\(1\)$/);
 });
 
-test('CardPreview couple menampilkan dua gelang', () => {
+test('kartu biasa: desain bawaan, couple dua gelang menggantung di takik, tanpa tulisan custom', () => {
   render(<CardPreview strands={[strand, strand]} card={{ kind: 'biasa', text: 'Raka' }} />);
-  expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
-  expect(screen.getAllByRole('group', { name: 'Pratinjau gelang' })).toHaveLength(2);
-  expect(screen.getByText('Raka')).toBeInTheDocument();
+  const card = screen.getByRole('img', { name: 'Pratinjau kartu' });
+  expect(card.querySelector('img[src="/kartu/kartu-biasa.webp"]')).toBeInTheDocument();
+  const draped = screen.getAllByTestId('draped-strand');
+  expect(draped).toHaveLength(2);
+  // separuh gelang di depan, semua manik di antara dua takik
+  const width = parseFloat(card.style.width);
+  for (const d of draped) {
+    const beads = [...d.querySelectorAll('img')];
+    expect(beads.length).toBeGreaterThan(strand.items.length / 2 - 3);
+    expect(beads.length).toBeLessThan(strand.items.length / 2 + 3);
+    for (const b of beads) {
+      expect(parseFloat(b.style.left)).toBeGreaterThan(0);
+      expect(parseFloat(b.style.left)).toBeLessThan(width);
+    }
+  }
+  expect(screen.queryByText('Raka')).not.toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: 'Pratinjau gelang' })).not.toBeInTheDocument();
 });
 
 test('strand kosong mengarahkan ke /rakit', () => {

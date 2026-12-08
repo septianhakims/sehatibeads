@@ -7,7 +7,8 @@ import { lengthStatus } from '@/bracelet/length';
 import { initialState } from '@/builder/reducer';
 import { useBuilder } from '@/builder/store';
 import KoleksiClient from './KoleksiClient';
-import DetailPage, { generateStaticParams } from './[slug]/page';
+import { generateStaticParams } from './[slug]/page';
+import KoleksiDetail from './[slug]/KoleksiDetail';
 import DetailClient from './[slug]/DetailClient';
 
 const push = vi.fn();
@@ -70,7 +71,7 @@ test('hasUnavailableBead: cloud ya, peony tidak', () => {
 });
 
 test('slug tak dikenal memicu notFound, dan slug katalog tersedia statis', async () => {
-  await expect(DetailPage({ params: Promise.resolve({ slug: 'tidak-ada' }) })).rejects.toThrow('NEXT_NOT_FOUND');
+  await expect(KoleksiDetail({ params: Promise.resolve({ slug: 'tidak-ada' }) })).rejects.toThrow('NEXT_NOT_FOUND');
   expect(generateStaticParams().map(p => p.slug)).toEqual(catalog.collections.map(c => c.slug));
 });
 

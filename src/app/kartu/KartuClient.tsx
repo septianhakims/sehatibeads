@@ -81,20 +81,23 @@ export default function KartuClient() {
           </div>
         )}
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="card-text" className="text-sm font-semibold text-ink">Tulisan di kartu</label>
-          <input
-            id="card-text"
-            aria-describedby="card-text-hint"
-            type="text"
-            maxLength={MAX_TEXT}
-            value={card.text ?? ''}
-            placeholder="Contoh: Raka & Nara"
-            onChange={e => setCard({ ...card, text: e.target.value.slice(0, MAX_TEXT) || undefined })}
-            className="min-h-12 rounded-2xl border border-ink/20 px-4 text-base"
-          />
-          <span id="card-text-hint" className="text-xs text-ink/60">Opsional, maksimal {MAX_TEXT} karakter</span>
-        </div>
+        {/* Kartu biasa adalah desain bawaan tanpa tulisan custom. */}
+        {foto && (
+          <div className="flex flex-col gap-1">
+            <label htmlFor="card-text" className="text-sm font-semibold text-ink">Tulisan di kartu</label>
+            <input
+              id="card-text"
+              aria-describedby="card-text-hint"
+              type="text"
+              maxLength={MAX_TEXT}
+              value={card.text ?? ''}
+              placeholder="Contoh: Raka & Nara"
+              onChange={e => setCard({ ...card, text: e.target.value.slice(0, MAX_TEXT) || undefined })}
+              className="min-h-12 rounded-2xl border border-ink/20 px-4 text-base"
+            />
+            <span id="card-text-hint" className="text-xs text-ink/60">Opsional, maksimal {MAX_TEXT} karakter</span>
+          </div>
+        )}
 
         <CardPreview strands={strands} card={card} />
         <p className="text-center text-sm text-ink/70">Gelang langsung tampil tergantung di kartu, persis seperti yang akan diterima.</p>

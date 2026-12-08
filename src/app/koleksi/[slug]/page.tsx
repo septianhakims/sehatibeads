@@ -1,19 +1,17 @@
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
 import { getCatalog } from '@/catalog';
-import DetailClient from './DetailClient';
+import KoleksiDetail from './KoleksiDetail';
 
 export function generateStaticParams() {
   return getCatalog().collections.map(c => ({ slug: c.slug }));
 }
 
-export default async function KoleksiDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const design = getCatalog().collections.find(c => c.slug === slug);
-  if (!design) notFound();
+// params dibaca di dalam Suspense (KoleksiDetail), supaya semua link produk memakai satu App Shell
+// dan navigasi tetap instan (Next 16 instant navigation, pesan "instant-shell-url-data").
+export default function KoleksiDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <Suspense>
-      <DetailClient design={design} />
+      <KoleksiDetail params={params} />
     </Suspense>
   );
 }
