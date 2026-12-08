@@ -81,5 +81,5 @@ test('gelang customer ditumpuk di video dan rebah di meja di awal', () => {
   render(<KemasClient />);
   const ring = screen.getByTestId('gelang-ikut-tangan');
   expect(ring.querySelectorAll('img').length).toBe(strand.items.length);
-  expect(ring.style.transform).toContain('scaleY(0.3)');
+  expect(screen.getByTestId('gelang-3d').style.transform).toContain('rotateX(72deg)');
 });
