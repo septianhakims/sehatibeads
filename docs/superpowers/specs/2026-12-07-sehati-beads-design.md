@@ -166,6 +166,8 @@ Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingk
 
 **Alat lain:** Undo, Kosongkan, dan indikator panjang. Preview gelang selalu terlihat di bagian atas layar HP, dan baki pilihan manik ada di bawah.
 
+**Lihat 3D [Keputusan pemilik, 2026-12-09]:** gelang tetap diedit di pratinjau 2D (mudah ditap dan ringan). Tombol **"3D"** di kiri atas pratinjau membuka lembar "Gelang 3D": gelang yang sedang diedit tergeletak dan berputar pelan, dan customer bisa menggeser untuk memutarnya. Tombol nonaktif bila gelang kosong. File 3D baru diunduh saat tombol ditekan. Gelang 3D hanya ada di editor, tidak di koleksi atau "Desainmu siap". Pilihan lain yang tidak dipilih pemilik: editor 3D penuh (manik kecil susah ditap saat gelang bisa diputar) dan pratinjau 3D yang selalu tampil (berat di HP).
+
 ### 7.5 Jalur couple
 
 **[Keputusan pemilik: opsi A]** Satu orang merakit dua gelang.

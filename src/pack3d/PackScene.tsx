@@ -11,6 +11,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import type { Catalog, Strand } from '@/catalog';
 import { POUCH } from '@/card/config';
 import { CARD_H, CardBody } from './card3d';
+import { hasWebGL } from './webgl';
 
 const W = POUCH.widthMm;
 const H = POUCH.heightMm;
@@ -246,17 +247,6 @@ function Packing({ strands, catalog, onDone }: { strands: Strand[]; catalog: Cat
       </sprite>
     </group>
   );
-}
-
-// Cek WebGL sebelum membuat Canvas. Jangan pakai prop `fallback` Canvas untuk ini: fallback selalu dipasang
-// di dalam <canvas> (browser hanya tidak menampilkannya), jadi efeknya ikut jalan walau WebGL ada.
-function hasWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
-  } catch {
-    return false;
-  }
 }
 
 export function PackScene({ strands, catalog, onDone, onUnsupported }: {

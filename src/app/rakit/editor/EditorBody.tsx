@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import BraceletView from '@/components/BraceletView';
 import BeadTray from '@/components/BeadTray';
@@ -17,8 +18,14 @@ import { useBuilder } from '@/builder/store';
 import { findBead, getCatalog } from '@/catalog';
 import type { Bead, Catalog, Strand } from '@/catalog';
 
+// three.js besar: baru diunduh saat customer menekan "Lihat 3D".
+const BraceletScene = dynamic(() => import('@/pack3d/BraceletScene').then(m => m.BraceletScene), {
+  ssr: false,
+  loading: () => <div role="status" className="flex h-full w-full items-center justify-center text-sm text-ink/60">Memuat 3D…</div>,
+});
+
 const TOAST_MS = 3000;
-type SheetKind = 'pola' | 'kata' | 'ukuran' | null;
+type SheetKind = 'pola' | 'kata' | 'ukuran' | '3d' | null;
 // Mode titik sisip: memasang hiasan baru, atau memindahkan item yang sudah ada.
 type GapMode = { kind: 'pasang'; beadId: string } | { kind: 'pindah'; uid: string } | null;
 
@@ -109,6 +116,15 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
         <div className="relative flex w-full justify-center">
           <button
             type="button"
+            aria-label="Lihat 3D"
+            disabled={strand.items.length === 0}
+            onClick={() => setSheet('3d')}
+            className="absolute left-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 text-sm font-semibold text-ink disabled:opacity-40"
+          >
+            3D
+          </button>
+          <button
+            type="button"
             aria-label="Ubah tali & ukuran"
             onClick={() => setSheet('ukuran')}
             className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-ink/20 text-ink"
@@ -188,6 +204,14 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
               if (next.wristCm !== undefined) dispatch({ type: 'setWrist', wristCm: next.wristCm });
             }}
           />
+        </Sheet>
+      )}
+      {sheet === '3d' && (
+        <Sheet title="Gelang 3D" onClose={() => setSheet(null)}>
+          <div className="h-[320px] overflow-hidden rounded-3xl bg-[#FAF7F4]">
+            <BraceletScene strand={strand} catalog={catalog} />
+          </div>
+          <p className="mt-2 text-center text-sm text-ink/60">Geser untuk memutar. Warna dan kilap manik masih perkiraan.</p>
         </Sheet>
       )}
       {sheet === 'kata' && (

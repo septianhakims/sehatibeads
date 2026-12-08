@@ -14,6 +14,11 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// three.js tidak bisa jalan di jsdom: gelang 3D diganti tiruan yang menampilkan jumlah maniknya.
+vi.mock('@/pack3d/BraceletScene', () => ({
+  BraceletScene: ({ strand }: { strand: { items: unknown[] } }) => <div data-testid="gelang-3d">{strand.items.length} manik</div>,
+}));
+
 function startEmpty() {
   useBuilder.getState().dispatch({
     type: 'start', mode: 'single', source: { kind: 'nol' },
@@ -265,4 +270,17 @@ test('kata di sambungan: Ketik nama terisi kata itu dan tombolnya Ganti', async 
   expect(ids).toEqual(['huruf-b', 'huruf-b', 'huruf-o']);
   await user.click(screen.getByRole('button', { name: /Undo/ }));
   expect(items().filter(i => i.groupId).map(i => i.beadId)).toEqual(['huruf-r', 'huruf-a', 'huruf-n', 'huruf-a']);
+});
+
+test('Lihat 3D: lembar gelang 3D dengan desain yang sedang diedit; nonaktif bila gelang kosong', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  expect(screen.getByRole('button', { name: 'Lihat 3D' })).toBeDisabled();
+  await applyPink(user);
+  await user.click(screen.getByRole('button', { name: 'Lihat 3D' }));
+  const dialog = screen.getByRole('dialog', { name: 'Gelang 3D' });
+  expect(await within(dialog).findByTestId('gelang-3d')).toHaveTextContent(`${items().length} manik`);
+  await user.click(within(dialog).getByRole('button', { name: 'Tutup' }));
+  expect(screen.queryByRole('dialog', { name: 'Gelang 3D' })).not.toBeInTheDocument();
 });
