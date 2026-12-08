@@ -115,3 +115,9 @@ Final re-review: all findings addressed; 1 Important design consequence + minors
 Final: parked — I4 makes "Rakit dari nol" resume an existing nol design in the same tab session — Ruling: keep; silently losing work is worse than resuming, "Kosongkan" gives a fresh start — cost if wrong: add resume flag or clear on door tap in Plan 2.
 Final: parked — C3 one-letter centred word not treated as seam word (typing adds second word) — Ruling: real, minor, defer to Plan 2 — cost if wrong: initials users see "AB".
 Final: parked — I5 typing applies intermediate valid values (extra undo entries); Remix ignores Gelang 2 picker; pre-load crop clamp one-frame offset — Ruling: minor, defer.
+
+## Koleksi foto (spec 7.2 rewrite, 2026-12-08)
+- Commits 14a7283..5c6ebed plus review fix. Review (sonnet): spec ✅; 1 Important fixed (fixed cord sold out now makes the product "sementara habis"); brush hiasan test and banner overflow added.
+- Ruling: home Koleksi follows the 2-per-row grid and lists the couple product — spec 7.2 line on the list layout — cheap to revert.
+- Ruling: list card drops the description (spec lists photo, name, price, label) — description stays on the detail page.
+- Parked (Minor): no test for an old persisted state with an unknown source.kind; DetailClient Pesan silently no-ops if wrist2 is cleared; no test for BraceletView px rounding.

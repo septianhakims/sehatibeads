@@ -164,6 +164,22 @@ test('tap warna berulang tanpa memilih mewarnai seluruh gelang dari manik pertam
   expect(items().every(i => i.beadId === 'lilac')).toBe(true);
 });
 
+test('kuas melewati hiasan: hiasan tetap di tempat, semua manik dasar terwarnai', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  act(() => { useBuilder.getState().dispatch({ type: 'placeHiasan', beadId: 'hati', atIndex: 3 }); });
+  const before = items();
+  const hati = before.findIndex(i => i.beadId === 'hati');
+  expect(hati).toBeGreaterThanOrEqual(0);
+  const baseCount = before.filter(i => i.beadId !== 'hati').length;
+  const lilac = tray().getByRole('button', { name: 'Lilac' });
+  for (let k = 0; k < baseCount; k++) await user.click(lilac);
+  expect(items()[hati]).toEqual(before[hati]);
+  expect(items().filter(i => i.beadId !== 'hati').every(i => i.beadId === 'lilac')).toBe(true);
+});
+
 test('Pindah memakai titik sisip dan Hapus membuang hiasan; Batal membatalkan mode', async () => {
   const user = userEvent.setup();
   startEmpty();

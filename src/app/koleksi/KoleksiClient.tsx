@@ -16,7 +16,7 @@ export default function KoleksiClient({ catalog = getCatalog() }: { catalog?: Ca
           // eslint-disable-next-line @next/next/no-img-element -- foto header statis dari /public; next/image tidak perlu
           <img src={header} alt="Koleksi Sehati Beads" className="w-full rounded-2xl object-cover" />
         ) : (
-          <div data-testid="koleksi-banner" className="flex items-center justify-center rounded-2xl bg-soft py-4">
+          <div data-testid="koleksi-banner" className="flex items-center justify-center overflow-hidden rounded-2xl bg-soft py-4">
             {catalog.collections.slice(0, 3).map(d => (
               <BraceletView key={d.slug} strand={d.strand} catalog={catalog} size={100} decorative />
             ))}

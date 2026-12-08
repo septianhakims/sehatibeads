@@ -6,7 +6,12 @@ export function hasUnavailableBead(strand: Strand, catalog: Catalog): boolean {
   return strand.items.some(it => !findBead(catalog, it.beadId).available);
 }
 
-// Produk couple habis bila salah satu gelangnya punya manik yang tidak tersedia.
+// Gelang koleksi tidak bisa dibuat bila ada manik habis atau talinya (tetap, ikut desain) habis.
+function strandUnavailable(strand: Strand, catalog: Catalog): boolean {
+  return hasUnavailableBead(strand, catalog) || catalog.cords.find(c => c.id === strand.cordId)?.available !== true;
+}
+
+// Produk couple habis bila salah satu gelangnya tidak bisa dibuat.
 export function designUnavailable(design: CollectionDesign, catalog: Catalog): boolean {
-  return hasUnavailableBead(design.strand, catalog) || (design.partner !== undefined && hasUnavailableBead(design.partner, catalog));
+  return strandUnavailable(design.strand, catalog) || (design.partner !== undefined && strandUnavailable(design.partner, catalog));
 }

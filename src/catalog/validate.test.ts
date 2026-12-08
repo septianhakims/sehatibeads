@@ -127,4 +127,15 @@ describe('koleksi foto, couple, inspirasi', () => {
     expect(designUnavailable(duo(d), d)).toBe(true);
     expect(designUnavailable(d.collections.find(x => x.slug === 'cloud')!, d)).toBe(true);
   });
+  test('designUnavailable: tali desain yang habis juga membuat produk habis, termasuk tali gelang 2', () => {
+    const c = clone();
+    c.cords.push({ ...c.cords.find(k => k.id === 'senar')!, id: 'senar-habis', available: false });
+    const peony = c.collections.find(x => x.slug === 'peony')!;
+    expect(designUnavailable(peony, c)).toBe(false);
+    peony.strand.cordId = 'senar-habis';
+    expect(designUnavailable(peony, c)).toBe(true);
+    expect(designUnavailable(duo(c), c)).toBe(false);
+    duo(c).partner!.cordId = 'senar-habis';
+    expect(designUnavailable(duo(c), c)).toBe(true);
+  });
 });
