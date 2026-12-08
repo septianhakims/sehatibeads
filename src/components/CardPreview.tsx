@@ -5,8 +5,10 @@ import { getCatalog } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import type { CardChoice } from '@/builder/reducer';
 import { CARD, CARD_LAYOUT as L } from '@/card/config';
+import { photoStyle } from '@/card/crop';
 import BraceletView from './BraceletView';
 import { StitchArt } from './StitchArt';
+import { useNaturalSize } from './PhotoCropper';
 
 interface Props {
   strands: Strand[];
@@ -17,6 +19,7 @@ interface Props {
 
 export default function CardPreview({ strands, card, catalog = getCatalog(), scale = 4 }: Props) {
   const [failedUrl, setFailedUrl] = useState<string>();
+  const nat = useNaturalSize(card.photoUrl);
   const mm = (v: number) => v * scale;
   const width = mm(CARD.widthMm);
   const couple = strands.length > 1;
@@ -58,9 +61,10 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
               src={card.photoUrl}
               alt=""
               draggable={false}
+              onLoad={nat.onLoad}
               onError={() => setFailedUrl(card.photoUrl)}
-              className="h-full w-full object-cover"
-              style={{ transform: `translate(${crop.x * 100}%, ${crop.y * 100}%) scale(${crop.zoom})` }}
+              className="object-cover"
+              style={photoStyle(crop, nat.w, nat.h, photoD)}
             />
           )
         ) : (

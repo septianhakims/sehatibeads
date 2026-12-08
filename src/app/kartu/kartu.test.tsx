@@ -123,6 +123,18 @@ test('foto gagal dimuat menampilkan placeholder', () => {
   expect(document.querySelector('img[src="blob:mati"]')).toBeNull();
 });
 
+test('CardPreview memakai geser yang sama dengan pemotong foto', () => {
+  render(<CardPreview strands={[strand]} card={{ kind: 'foto', photoUrl: 'blob:x', crop: { x: 0.25, y: 0, zoom: 1 } }} scale={5} />);
+  const img = document.querySelector('img[src="blob:x"]') as HTMLImageElement;
+  Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 2000 });
+  Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 1000 });
+  fireEvent.load(img);
+  // diameter foto 40 mm x 5 = 200 px; lanskap 2:1 menutupi 400 x 200, geser 0,25 diameter = 50 px
+  expect(img.style.width).toBe('400px');
+  expect(img.style.height).toBe('200px');
+  expect(img.style.transform).toMatch(/^translate\(-50%, -50%\) translate\(50px(, 0px)?\) scale\(1\)$/);
+});
+
 test('CardPreview couple menampilkan dua gelang', () => {
   render(<CardPreview strands={[strand, strand]} card={{ kind: 'biasa', text: 'Raka' }} />);
   expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
