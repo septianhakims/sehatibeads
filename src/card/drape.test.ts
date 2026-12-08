@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { findBead } from '@/catalog';
 import { sampleCatalog as c } from '@/catalog/sample';
 import type { Strand } from '@/catalog';
-import { catenaryA, drapeFront, frontCenterMm, sagOf } from './drape';
+import { catenaryA, coupleOffsets, drapeFront, frontCenterMm, sagOf } from './drape';
 
 const CHORD = 83; // mm, kira-kira jarak dua ujung takik kartu biasa 9 cm
 const design = (slug: string) => c.collections.find(d => d.slug === slug)!.strand;
@@ -88,5 +88,21 @@ describe('drapeFront', () => {
 
   test('gelang kosong: tidak ada manik', () => {
     expect(drapeFront({ cordId: 'senar', wristCm: 16, items: [] }, c, CHORD, 2)).toEqual({ beads: [], sagMm: 0 });
+  });
+});
+
+describe('coupleOffsets', () => {
+  test('satu gelang: tepat di ujung takik', () => {
+    expect(coupleOffsets([plain(20)], c, 0.4)).toEqual([{ dx: 0, dy: 0 }]);
+  });
+
+  test('couple: satu di atas, satu di bawah ujung V, berjarak setengah manik dasar terbesar + 0,3 mm; takik melebar sesuai kemiringan V', () => {
+    const maxBase = Math.max(...[plain(20), design('peony')].flatMap(s => s.items.map(it => findBead(c, it.beadId)).filter(b => b.layer === 'dasar').map(b => b.widthMm)));
+    const spread = maxBase / 2 + 0.3;
+    const [a, b] = coupleOffsets([plain(20), design('peony')], c, 0.4);
+    expect(a.dy).toBeCloseTo(-spread, 9);
+    expect(b.dy).toBeCloseTo(spread, 9);
+    expect(a.dx).toBeCloseTo(spread * 0.4, 9);
+    expect(b.dx).toBeCloseTo(spread * 0.4, 9);
   });
 });

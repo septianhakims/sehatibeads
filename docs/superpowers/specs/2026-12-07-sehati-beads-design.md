@@ -195,14 +195,20 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 - **[Usulan Claude]** Foto di-crop di dalam bingkai kartu, dengan geser dan zoom sederhana. Ukuran file dibatasi dan foto dikompres di HP sebelum diunggah. Foto beresolusi asli tetap disimpan untuk dicetak.
 - **[Menunggu data]** Ukuran kartu fisik dan posisi lubang gantungan. Pemilik sudah punya printer.
 
-### 7.7 Video AI "sedang dikemas"
+### 7.7 Animasi "sedang dikemas"
 
-**[Keputusan pemilik: opsi A]**
-- Satu video umum untuk semua customer: tangan mengambil gelang lalu memasukkannya ke plastik bening dengan bagian depan transparan.
-- **Video dibuat pemilik di tool AI video**, bukan oleh kode. Website cuma memutarnya.
-- Diputar otomatis tanpa suara, 5–8 detik, dengan tombol "lewati". Teks: "Gelangmu sedang dikemas dengan cinta…".
-- **[Usulan Claude]** Video dikompres untuk HP (MP4/WebM pendek) dan dimuat lebih dulu saat customer berada di langkah kartu.
-- **[Usulan Claude]** Video diputar setelah langkah kartu, sebelum "Desainmu siap!". Karena keranjang bisa berisi beberapa item, video diputar penuh cuma untuk item pertama dalam satu kunjungan. Untuk item berikutnya, cuma ada transisi singkat dengan animasi jahit pita.
+**[Keputusan pemilik, 2026-12-09]** Video AI (opsi A) diganti animasi 3D yang dibuat kode (three.js). Video tangan sebelumnya ditunda karena gelangnya terlihat "kaya hantu".
+- Kartu biasa berisi gelang customer turun masuk **pouch zip**, zip menutup dari kiri ke kanan, lalu pouch berputar sekali memamerkan kilapnya.
+- Pouch meniru kemasan pemilik: pouch zip dengan lubang gantung bulat di atas. **Depan plastik bening** (kartu terlihat dari luar), **belakang holografik**.
+- Kartu berhenti **di tengah ruang pouch**, di antara segel bawah dan zip, bukan di dasar (keputusan pemilik setelah melihat contoh).
+- Diputar otomatis tanpa suara, sekitar 8 detik, dengan tombol "Lewati". Teks: "Gelangmu sedang dikemas dengan cinta…". Setelah selesai, lanjut sendiri ke "Desainmu siap".
+- Diputar setelah langkah kartu, sebelum "Desainmu siap" (halaman `/kemas`). Animasi penuh cuma untuk item pertama dalam satu kunjungan. Untuk item berikutnya, cuma ada transisi singkat dengan animasi jahit pita.
+- **[Usulan Claude]** Hanya untuk **kartu biasa**. Kartu foto langsung ke "Desainmu siap" sampai desain kartu foto ada.
+- **[Usulan Claude]** Plastik bening dibuat dari pantulan yang ditambahkan di atas isi pouch, bukan efek tembus cahaya (transmission). Transmission membuat kartu di dalam terlihat buram dan lebih berat di HP.
+- **[Usulan Claude]** File 3D (sekitar 425 KB) dimuat lebih dulu saat customer di langkah kartu, dan hanya diunduh di sana dan di `/kemas`. Halaman lain tetap 2D.
+- **[Usulan Claude]** Kalau browser tidak bisa WebGL, atau customer memilih "kurangi gerakan" di HP, animasi dilewati dan langsung ke "Desainmu siap".
+- **[Usulan Claude]** Semua manik memakai permukaan satin (mutiara) sampai ada data bahan per manik.
+- **[Menunggu data]** Ukuran pouch asli. Sementara 11 × 16 cm; angkanya ada di `POUCH` (`src/card/config.ts`).
 
 ### 7.8 Desain siap, keranjang, dan pesan
 
@@ -273,7 +279,7 @@ Alur:
 3. **Tali:** jenis, warna, dan foto sepotong tali.
 4. **Kartu:** ukuran fisik, posisi lubang, dan desain kartu biasa.
 5. **Koleksi siap pakai:** daftar desain awal beserta nama dan harga.
-6. **Video AI** "dikemas" (satu file).
+6. **Pouch kemasan:** ukuran (lebar × tinggi) dan foto depan-belakang.
 7. **Nomor WhatsApp admin**, dan nama domain kalau sudah dipilih.
 8. **Aturan harga.** Pemilik menundanya. Saat mockup, pemilik ditanya pilihan antara harga per manik atau harga paket ditambah biaya hiasan, dan belum memilih.
 

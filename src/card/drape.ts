@@ -108,3 +108,15 @@ export function drapeFront(strand: Strand, catalog: Catalog, chordMm: number, mi
   });
   return { beads, sagMm: sag };
 }
+
+export interface NotchOffset { dx: number; dy: number; }
+
+// Posisi tiap gelang di takik V, dalam mm terhadap ujung takik (dy ke bawah positif, dx = geser keluar tiap sisi).
+// Satu gelang: tepat di ujung V. Couple: satu sedikit di atas dan satu sedikit di bawah ujung V, berjarak setengah
+// manik dasar terbesar + 0,3 mm (charm boleh saling tumpang). Makin jauh dari ujung V, takik makin lebar (slope).
+export function coupleOffsets(strands: Strand[], catalog: Catalog, slope: number): NotchOffset[] {
+  if (strands.length < 2) return strands.map(() => ({ dx: 0, dy: 0 }));
+  const maxBase = Math.max(0, ...strands.flatMap(s => s.items.map(it => findBead(catalog, it.beadId)).filter(b => b.layer === 'dasar').map(b => b.widthMm)));
+  const spread = maxBase / 2 + 0.3;
+  return strands.map((_, i) => ({ dx: spread * slope, dy: i === 0 ? -spread : spread }));
+}

@@ -1,7 +1,7 @@
 import { findBead } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import { KARTU_BIASA as K } from '@/card/config';
-import { drapeFront } from '@/card/drape';
+import { coupleOffsets, drapeFront } from '@/card/drape';
 
 const SHADOW = 'drop-shadow(0 1px 1.5px rgba(120,60,80,.3))';
 // Dibulatkan 2 desimal supaya render server dan browser sama (hindari hydration mismatch).
@@ -15,17 +15,14 @@ export default function KartuBiasaPreview({ strands, catalog, width = K.previewW
   const height = width * K.aspect;
   const pxPerMm = width / K.widthMm;
   const chordMm = (K.notchRight.x - K.notchLeft.x) * K.widthMm;
-  // Jarak dua gelang couple di takik: setengah manik dasar terbesar (charm boleh saling tumpang).
-  const maxBase = Math.max(0, ...strands.flatMap(s => s.items.map(it => findBead(catalog, it.beadId)).filter(b => b.layer === 'dasar').map(b => b.widthMm)));
-  const spread = strands.length > 1 ? maxBase / 2 + 0.3 : 0; // mm dari ujung V
+  const offsets = coupleOffsets(strands, catalog, K.notchSlope);
 
   return (
     <div role="img" aria-label="Pratinjau kartu" className="relative mx-auto" style={{ width: px(width), height: px(height) }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- gambar kartu statis dengan ukuran tampil pasti */}
       <img src={K.image} alt="" width={px(width)} height={px(height)} draggable={false} className="absolute inset-0 h-full w-full" />
       {strands.map((strand, si) => {
-        const dy = strands.length > 1 ? (si === 0 ? -spread : spread) : 0;
-        const dx = Math.abs(dy) * K.notchSlope;
+        const { dx, dy } = offsets[si];
         const { beads } = drapeFront(strand, catalog, chordMm + 2 * dx, K.minSagMm);
         const left = (K.notchLeft.x * K.widthMm - dx) * pxPerMm;
         const top = K.notchLeft.y * height + dy * pxPerMm;

@@ -15,6 +15,8 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace }),
   useSearchParams: () => new URLSearchParams(),
 }));
+// Langkah kartu memuat animasi kemas 3D lebih dulu; three.js tidak bisa jalan di jsdom.
+vi.mock('@/pack3d/PackScene', () => ({ PackScene: () => null }));
 const compressImage = vi.hoisted(() => vi.fn());
 vi.mock('@/card/image', async orig => ({ ...(await orig<typeof import('@/card/image')>()), compressImage }));
 
@@ -66,7 +68,17 @@ test('kartu biasa tidak meminta foto', async () => {
   const done = screen.getByRole('button', { name: 'Selesai' });
   expect(done).toBeEnabled();
   await user.click(done);
+  expect(push).toHaveBeenCalledWith('/kemas');
+});
+
+test('kartu foto: Selesai langsung ke /siap (belum ada animasi kemas untuk kartu foto)', async () => {
+  const user = setup();
+  startSingle();
+  useBuilder.getState().dispatch({ type: 'setCard', card: { kind: 'foto', photoUrl: 'blob:x', crop: { x: 0, y: 0, zoom: 1 } } });
+  render(<KartuClient />);
+  await user.click(screen.getByRole('button', { name: 'Selesai' }));
   expect(push).toHaveBeenCalledWith('/siap');
+  expect(push).not.toHaveBeenCalledWith('/kemas');
 });
 
 test('unggah foto: dikompres, disimpan, URL lama dilepas', async () => {

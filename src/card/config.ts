@@ -31,3 +31,14 @@ export const KARTU_BIASA = {
   minSagMm: 2,                                  // lendut minimal saat tali elastis tertarik
   previewWidthPx: 330,
 } as const;
+
+// Pouch kemasan untuk animasi /kemas: pouch zip dengan lubang gantung bulat, depan plastik bening, belakang holografik.
+// [Menunggu data] ukuran pouch asli; sementara 11 × 16 cm. Jarak diukur dari tepi atas pouch.
+export const POUCH = {
+  widthMm: 110,
+  heightMm: 160,
+  sealMm: 5,          // lebar segel samping dan bawah
+  zipFromTopMm: 20,
+  holeFromTopMm: 8,   // pusat lubang gantung
+  holeRadiusMm: 4,
+} as const;
