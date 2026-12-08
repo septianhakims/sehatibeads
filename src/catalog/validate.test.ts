@@ -1,6 +1,9 @@
 import { validateCatalog } from './validate';
 import { sampleCatalog } from './sample';
 import { findBead, getCatalog, makeUid } from './index';
+import type { Catalog } from './types';
+import { designUnavailable, hasUnavailableBead } from './availability';
+import { lengthStatus } from '@/bracelet/length';
 
 test('data contoh valid', () => { expect(validateCatalog(sampleCatalog)).toEqual([]); });
 test('menolak id manik ganda', () => {
@@ -72,3 +75,56 @@ test('findBead melempar untuk id tidak dikenal', () => {
   expect(() => findBead(getCatalog(), 'xx')).toThrow('manik tidak dikenal: xx');
 });
 test('makeUid unik', () => { expect(makeUid()).not.toBe(makeUid()); });
+
+describe('koleksi foto, couple, inspirasi', () => {
+  const clone = () => structuredClone(sampleCatalog);
+  const duo = (c: Catalog) => c.collections.find(x => x.slug === 'sehati-duo')!;
+
+  test('produk couple contoh punya partner tersendiri dan semua gelang pas 16 cm', () => {
+    const d = duo(sampleCatalog);
+    expect(d.partner).toBeDefined();
+    expect(d.partner!.items.map(i => i.beadId)).not.toEqual(d.strand.items.map(i => i.beadId));
+    for (const s of [d.strand, d.partner!]) expect(lengthStatus(s, sampleCatalog).state).toBe('pas');
+    expect(sampleCatalog.collectionHeaderPhoto).toBeNull();
+  });
+  test('inspirasi contoh: 3 desain, pas 16 cm, manik tersedia, slug berbeda dari koleksi', () => {
+    expect(sampleCatalog.inspirations.map(i => i.slug)).toEqual(['manis', 'laut', 'senja']);
+    for (const i of sampleCatalog.inspirations) {
+      expect(lengthStatus(i.strand, sampleCatalog).state).toBe('pas');
+      expect(hasUnavailableBead(i.strand, sampleCatalog)).toBe(false);
+    }
+  });
+  test('menolak path foto yang tidak dimulai /koleksi/', () => {
+    const c = clone(); c.collections[0].photos = ['/koleksi/peony/1.jpg', 'https://x.test/a.jpg'];
+    expect(validateCatalog(c)).toContain(`koleksi ${c.collections[0].slug} memakai path foto tidak valid: https://x.test/a.jpg`);
+    expect(validateCatalog(c)).toHaveLength(1);
+  });
+  test('menolak partner dengan manik atau tali tidak dikenal', () => {
+    const c = clone(); duo(c).partner!.items[0].beadId = 'tidak-ada'; duo(c).partner!.cordId = 'tidak-ada';
+    expect(validateCatalog(c)).toContain('koleksi sehati-duo memakai manik tidak dikenal: tidak-ada');
+    expect(validateCatalog(c)).toContain('koleksi sehati-duo memakai tali tidak dikenal: tidak-ada');
+  });
+  test('menolak inspirasi: slug ganda, manik dan tali tidak dikenal', () => {
+    const c = clone(); c.inspirations.push(structuredClone(c.inspirations[0]));
+    expect(validateCatalog(c)).toContain(`slug inspirasi ganda: ${c.inspirations[0].slug}`);
+    const d = clone(); d.inspirations[1].strand.items[0].beadId = 'tidak-ada'; d.inspirations[1].strand.cordId = 'tidak-ada';
+    expect(validateCatalog(d)).toContain('inspirasi laut memakai manik tidak dikenal: tidak-ada');
+    expect(validateCatalog(d)).toContain('inspirasi laut memakai tali tidak dikenal: tidak-ada');
+  });
+  test('foto header: null atau path /koleksi/, selain itu ditolak', () => {
+    const c = clone(); c.collectionHeaderPhoto = '/koleksi/header.jpg';
+    expect(validateCatalog(c)).toEqual([]);
+    c.collectionHeaderPhoto = '/lain/header.jpg';
+    expect(validateCatalog(c)).toContain('foto header tidak valid: /lain/header.jpg');
+  });
+  test('designUnavailable: couple habis bila salah satu gelang punya manik habis', () => {
+    const c = clone();
+    expect(designUnavailable(duo(c), c)).toBe(false);
+    duo(c).partner!.items[0].beadId = 'rose';
+    expect(hasUnavailableBead(duo(c).strand, c)).toBe(false);
+    expect(designUnavailable(duo(c), c)).toBe(true);
+    const d = clone(); duo(d).strand.items[0].beadId = 'rose';
+    expect(designUnavailable(duo(d), d)).toBe(true);
+    expect(designUnavailable(d.collections.find(x => x.slug === 'cloud')!, d)).toBe(true);
+  });
+});

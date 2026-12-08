@@ -10,9 +10,18 @@ export interface Bead {
 export interface Cord { id: string; name: string; note: string; allowanceMm: number; toleranceMm: number; swatch: string; available: boolean; }
 export interface StrandItem { uid: string; beadId: string; groupId?: string; }
 export interface Strand { cordId: string; wristCm: number; items: StrandItem[]; }
-export interface CollectionDesign { slug: string; name: string; description: string; strand: Strand; priceIdr: number | null; }
+// Produk jadi dengan foto asli. `strand` (Gelang 1) dipakai untuk pratinjau kartu dan produksi, tidak ditampilkan sebagai daftar manik.
+// `partner` hanya ada di produk couple (Gelang 2, desain tetap). `photos[0]` = sampul; boleh kosong sampai foto asli ada.
+export interface CollectionDesign {
+  slug: string; name: string; description: string; strand: Strand; priceIdr: number | null;
+  photos: string[]; partner?: Strand;
+}
+// Contoh desain terpisah dari koleksi; pelanggan boleh mengubahnya di editor.
+export interface InspirationDesign { slug: string; name: string; strand: Strand; }
 export interface Catalog {
   beads: Bead[]; cords: Cord[]; collections: CollectionDesign[];
+  collectionHeaderPhoto: string | null;                    // '/koleksi/header.jpg' bila ada
+  inspirations: InspirationDesign[];
   wristOptionsCm: number[];                                // pilihan cepat (chip)
   wristRangeCm: { min: number; max: number; step: number }; // batas "Ukuran lain", dalam cm
 }

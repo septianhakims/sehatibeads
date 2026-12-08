@@ -1,4 +1,4 @@
-import type { Bead, Catalog, CollectionDesign, StrandItem } from './types';
+import type { Bead, Catalog, CollectionDesign, InspirationDesign, StrandItem } from './types';
 
 // CONTOH — ganti dengan data asli
 const img = (id: string) => `/beads/sample/${id}.svg`;
@@ -56,7 +56,7 @@ const collections: CollectionDesign[] = [
       cordId: 'senar', wristCm: 16,
       items: items('peony', [...repeat(['pink', 'lilac', 'mutiara'], 27), 'hati', ...repeat(['pink', 'lilac', 'mutiara'], 27)]),
     },
-    priceIdr: null,
+    priceIdr: null, photos: [],
   },
   {
     // bintang 7 + ikan 10 + 51 manik x 3 = 170
@@ -67,7 +67,7 @@ const collections: CollectionDesign[] = [
         ...repeat(['mutiara', 'biru', 'rose'], 25), 'bintang', 'ikan', ...repeat(['mutiara', 'biru', 'rose'], 26),
       ]),
     },
-    priceIdr: null,
+    priceIdr: null, photos: [],
   },
   {
     // N A R A (4 x 6) + hati 8 + 46 manik x 3 = 170
@@ -79,7 +79,40 @@ const collections: CollectionDesign[] = [
         'huruf-r', 'huruf-a', ...repeat(['krem', 'mint'], 23), 'hati', ...repeat(['krem', 'mint'], 23), 'huruf-n', 'huruf-a',
       ], [[0, 1, 49, 50], 'nara-nama']),
     },
-    priceIdr: null,
+    priceIdr: null, photos: [],
+  },
+  {
+    // Gelang 1: hati 8 + 54 manik x 3 = 170. Gelang 2 ditulis tangan dengan warna lain, bukan hasil makePartner.
+    slug: 'sehati-duo', name: 'Sehati Duo', description: 'Sepasang gelang couple: pink-lilac dan biru-mint, sama-sama berhati.',
+    strand: {
+      cordId: 'senar', wristCm: 16,
+      items: items('sehati-duo-1', [...repeat(['pink', 'mutiara', 'lilac'], 27), 'hati', ...repeat(['pink', 'mutiara', 'lilac'], 27)]),
+    },
+    partner: {
+      cordId: 'senar', wristCm: 16,
+      items: items('sehati-duo-2', [...repeat(['biru', 'mutiara', 'mint'], 27), 'hati', ...repeat(['biru', 'mutiara', 'mint'], 27)]),
+    },
+    priceIdr: null, photos: [],
+  },
+];
+
+// CONTOH — ganti dengan data asli
+// Contoh desain yang bisa diubah pelanggan; terpisah dari koleksi. Semua 170 mm (16 cm, senar), manik tersedia.
+const inspirations: InspirationDesign[] = [
+  {
+    // hati 8 + 54 manik x 3 = 170
+    slug: 'manis', name: 'Manis',
+    strand: { cordId: 'senar', wristCm: 16, items: items('manis', [...repeat(['pink', 'krem', 'mutiara'], 27), 'hati', ...repeat(['pink', 'krem', 'mutiara'], 27)]) },
+  },
+  {
+    // bintang 7 + ikan 10 + 51 manik x 3 = 170
+    slug: 'laut', name: 'Laut',
+    strand: { cordId: 'senar', wristCm: 16, items: items('laut', [...repeat(['biru', 'mutiara', 'mint'], 25), 'bintang', 'ikan', ...repeat(['biru', 'mutiara', 'mint'], 26)]) },
+  },
+  {
+    // mutiara besar 6 + hati 8 + 52 manik x 3 = 170
+    slug: 'senja', name: 'Senja',
+    strand: { cordId: 'senar', wristCm: 16, items: items('senja', [...repeat(['kuning', 'pink', 'lilac'], 26), 'mutiara-besar', 'hati', ...repeat(['kuning', 'pink', 'lilac'], 26)]) },
   },
 ];
 
@@ -91,6 +124,8 @@ export const sampleCatalog: Catalog = {
     { id: 'benang', name: 'Tali benang', note: 'Lembut, pas untuk gelang tipis', allowanceMm: 20, toleranceMm: 3, swatch: '#F7C3D3', available: true },
   ],
   collections,
+  collectionHeaderPhoto: null, // '/koleksi/header.jpg' setelah foto asli ada
+  inspirations,
   wristOptionsCm: [14, 15, 16, 17, 18],
   // CONTOH — ganti dengan data asli
   wristRangeCm: { min: 12, max: 22, step: 0.5 },

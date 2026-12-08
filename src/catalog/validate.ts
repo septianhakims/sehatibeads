@@ -1,4 +1,4 @@
-import type { Catalog } from './types';
+import type { Catalog, Strand } from './types';
 import { isValidWristCm } from './wrist';
 
 export function validateCatalog(c: Catalog): string[] {
@@ -16,11 +16,27 @@ export function validateCatalog(c: Catalog): string[] {
     if (cordIds.has(k.id)) errors.push(`id tali ganda: ${k.id}`);
     cordIds.add(k.id);
   }
-  for (const col of c.collections) {
-    if (!cordIds.has(col.strand.cordId)) errors.push(`koleksi ${col.slug} memakai tali tidak dikenal: ${col.strand.cordId}`);
-    for (const it of col.strand.items) {
-      if (!beadIds.has(it.beadId)) errors.push(`koleksi ${col.slug} memakai manik tidak dikenal: ${it.beadId}`);
+  const checkStrand = (label: string, strand: Strand) => {
+    if (!cordIds.has(strand.cordId)) errors.push(`${label} memakai tali tidak dikenal: ${strand.cordId}`);
+    for (const it of strand.items) {
+      if (!beadIds.has(it.beadId)) errors.push(`${label} memakai manik tidak dikenal: ${it.beadId}`);
     }
+  };
+  for (const col of c.collections) {
+    checkStrand(`koleksi ${col.slug}`, col.strand);
+    if (col.partner) checkStrand(`koleksi ${col.slug}`, col.partner);
+    for (const photo of col.photos) {
+      if (!photo.startsWith('/koleksi/')) errors.push(`koleksi ${col.slug} memakai path foto tidak valid: ${photo}`);
+    }
+  }
+  if (c.collectionHeaderPhoto !== null && !c.collectionHeaderPhoto.startsWith('/koleksi/')) {
+    errors.push(`foto header tidak valid: ${c.collectionHeaderPhoto}`);
+  }
+  const inspirationSlugs = new Set<string>();
+  for (const insp of c.inspirations) {
+    if (inspirationSlugs.has(insp.slug)) errors.push(`slug inspirasi ganda: ${insp.slug}`);
+    inspirationSlugs.add(insp.slug);
+    checkStrand(`inspirasi ${insp.slug}`, insp.strand);
   }
   const { min, max, step } = c.wristRangeCm;
   if (!(min > 0 && max > min && step > 0)) {
