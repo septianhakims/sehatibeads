@@ -1,18 +1,17 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Shell from '@/components/Shell';
 import { useBuilder } from '@/builder/store';
+import { useMounted } from '@/builder/useMounted';
 import EditorBody from './EditorBody';
 import CoupleTabs, { PANEL_ID, TAB_IDS } from './CoupleTabs';
-
-const subscribe = () => () => {};
 
 export default function EditorClient() {
   const router = useRouter();
   // Render hanya setelah mount agar HTML server tidak berbeda dari sessionStorage.
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useMounted();
   const strand = useBuilder(s => s.strands[s.active]);
   const couple = useBuilder(s => s.mode === 'couple');
   const active = useBuilder(s => s.active);

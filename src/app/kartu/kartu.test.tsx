@@ -1,0 +1,155 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { getCatalog } from '@/catalog';
+import { initialState } from '@/builder/reducer';
+import { useBuilder } from '@/builder/store';
+import { PHOTO_TYPE_ERROR } from '@/card/image';
+import CardPreview from '@/components/CardPreview';
+import KartuClient from './KartuClient';
+import SiapClient from '../siap/SiapClient';
+
+const push = vi.fn();
+const replace = vi.fn();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push, replace }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+const compressImage = vi.hoisted(() => vi.fn());
+vi.mock('@/card/image', async orig => ({ ...(await orig<typeof import('@/card/image')>()), compressImage }));
+
+const strand = getCatalog().collections[0].strand;
+const card = () => useBuilder.getState().card;
+const startSingle = () => useBuilder.getState().dispatch({ type: 'start', mode: 'single', source: { kind: 'nol' }, strand });
+const startCouple = () => {
+  startSingle();
+  useBuilder.setState({ mode: 'couple', strands: [strand, strand] });
+};
+const photo = (type = 'image/jpeg', name = 'a.jpg') => new File(['x'], name, { type });
+const setup = () => userEvent.setup({ applyAccept: false });
+
+beforeEach(() => {
+  push.mockReset(); replace.mockReset(); compressImage.mockReset();
+  sessionStorage.clear();
+  useBuilder.setState(initialState);
+  URL.createObjectURL = vi.fn(() => 'blob:foto-1');
+  URL.revokeObjectURL = vi.fn();
+});
+
+test('file HEIC menampilkan pesan', async () => {
+  const user = setup();
+  startSingle();
+  render(<KartuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kartu foto' }));
+  await user.upload(screen.getByLabelText('Unggah foto'), photo('image/heic', 'a.heic'));
+  expect(screen.getByRole('alert')).toHaveTextContent(PHOTO_TYPE_ERROR);
+  expect(compressImage).not.toHaveBeenCalled();
+  expect(card().photoUrl).toBeUndefined();
+});
+
+test('teks kartu dibatasi 24 karakter', async () => {
+  const user = setup();
+  startSingle();
+  render(<KartuClient />);
+  await user.type(screen.getByLabelText('Tulisan di kartu'), 'a'.repeat(30));
+  expect(screen.getByLabelText('Tulisan di kartu')).toHaveValue('a'.repeat(24));
+  expect(card().text).toHaveLength(24);
+});
+
+test('kartu biasa tidak meminta foto', async () => {
+  const user = setup();
+  startSingle();
+  render(<KartuClient />);
+  expect(screen.queryByLabelText('Unggah foto')).not.toBeInTheDocument();
+  const done = screen.getByRole('button', { name: 'Selesai' });
+  expect(done).toBeEnabled();
+  await user.click(done);
+  expect(push).toHaveBeenCalledWith('/siap');
+});
+
+test('unggah foto: dikompres, disimpan, URL lama dilepas', async () => {
+  const user = setup();
+  startSingle();
+  compressImage.mockResolvedValue(new Blob(['y'], { type: 'image/jpeg' }));
+  render(<KartuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kartu foto' }));
+  expect(screen.getByRole('button', { name: 'Selesai' })).toBeDisabled();
+  await user.upload(screen.getByLabelText('Unggah foto'), photo());
+  expect(await screen.findByLabelText('Zoom')).toBeInTheDocument();
+  expect(card()).toMatchObject({ kind: 'foto', photoUrl: 'blob:foto-1', crop: { x: 0, y: 0, zoom: 1 } });
+  expect(screen.getByRole('button', { name: 'Selesai' })).toBeEnabled();
+  URL.createObjectURL = vi.fn(() => 'blob:foto-2');
+  await user.upload(screen.getByLabelText('Ganti foto'), photo());
+  await screen.findByLabelText('Zoom');
+  expect(card().photoUrl).toBe('blob:foto-2');
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-1');
+});
+
+test('kompresi gagal menampilkan pesan', async () => {
+  const user = setup();
+  startSingle();
+  compressImage.mockRejectedValue(new Error('x'));
+  render(<KartuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kartu foto' }));
+  await user.upload(screen.getByLabelText('Unggah foto'), photo());
+  expect(await screen.findByRole('alert')).toHaveTextContent('Foto gagal diproses, coba foto lain');
+  expect(card().photoUrl).toBeUndefined();
+});
+
+test('slider zoom menyimpan crop dan panah menggeser', async () => {
+  const user = setup();
+  startSingle();
+  useBuilder.getState().dispatch({ type: 'setCard', card: { kind: 'foto', photoUrl: 'blob:x', crop: { x: 0, y: 0, zoom: 1 } } });
+  render(<KartuClient />);
+  const zoom = screen.getByLabelText('Zoom');
+  expect(zoom).toHaveAttribute('min', '1');
+  expect(zoom).toHaveAttribute('max', '3');
+  expect(zoom).toHaveAttribute('step', '0.1');
+  fireEvent.change(zoom, { target: { value: '2' } });
+  expect(card().crop).toEqual({ x: 0, y: 0, zoom: 2 });
+  const area = screen.getByRole('group', { name: 'Geser foto' });
+  area.focus();
+  await user.keyboard('{ArrowRight}');
+  expect(card().crop!.x).toBeGreaterThan(0);
+  for (let i = 0; i < 40; i++) await user.keyboard('{ArrowRight}');
+  expect(card().crop!.x).toBeLessThanOrEqual(0.5);
+});
+
+test('foto gagal dimuat menampilkan placeholder', () => {
+  render(<CardPreview strands={[strand]} card={{ kind: 'foto', photoUrl: 'blob:mati' }} />);
+  const img = document.querySelector('img[src="blob:mati"]')!;
+  fireEvent.error(img);
+  expect(screen.getByText('Foto perlu diunggah ulang')).toBeInTheDocument();
+  expect(document.querySelector('img[src="blob:mati"]')).toBeNull();
+});
+
+test('CardPreview couple menampilkan dua gelang', () => {
+  render(<CardPreview strands={[strand, strand]} card={{ kind: 'biasa', text: 'Raka' }} />);
+  expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
+  expect(screen.getAllByRole('group', { name: 'Pratinjau gelang' })).toHaveLength(2);
+  expect(screen.getByText('Raka')).toBeInTheDocument();
+});
+
+test('strand kosong mengarahkan ke /rakit', () => {
+  render(<KartuClient />);
+  expect(replace).toHaveBeenCalledWith('/rakit');
+  expect(screen.queryByRole('button', { name: 'Selesai' })).not.toBeInTheDocument();
+});
+
+test('/siap menampilkan ringkasan', () => {
+  startCouple();
+  act(() => useBuilder.getState().dispatch({ type: 'setCard', card: { kind: 'biasa' } }));
+  render(<SiapClient />);
+  expect(screen.getByRole('heading', { name: 'Desainmu siap' })).toBeInTheDocument();
+  expect(screen.getAllByText(/16 cm/)).toHaveLength(2);
+  expect(screen.getAllByText(/\d+ manik/)).toHaveLength(2);
+  expect(screen.getByText(/Kartu biasa/)).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ubah desain' })).toHaveAttribute('href', '/rakit/editor');
+  expect(screen.getByText(/WhatsApp/)).toBeInTheDocument();
+});
+
+test('/siap tanpa strand mengarahkan ke /rakit', () => {
+  render(<SiapClient />);
+  expect(replace).toHaveBeenCalledWith('/rakit');
+});
