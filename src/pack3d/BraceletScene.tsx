@@ -6,26 +6,15 @@
 import { useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
+import { ContactShadows, OrbitControls } from '@react-three/drei';
 import { findBead } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import { frontCenterMm } from '@/card/drape';
 import { Bead3D } from './beads3d';
+import { Studio } from './studio';
 import { hasWebGL } from './webgl';
 
 const cordMat = new THREE.MeshStandardMaterial({ color: '#f3eef0', roughness: 0.35, transparent: true, opacity: 0.85 });
-
-function Studio() {
-  return (
-    <Environment resolution={256}>
-      <Lightformer form="rect" intensity={3.2} position={[0, 80, 20]} scale={[110, 110, 1]} />
-      <Lightformer form="rect" intensity={2} position={[-90, 30, 40]} scale={[70, 50, 1]} />
-      <Lightformer form="rect" intensity={1.4} position={[90, 20, 60]} scale={[60, 40, 1]} />
-      <Lightformer form="ring" intensity={2.5} position={[40, 60, 90]} scale={22} />
-      <Lightformer form="rect" color="#fff0f4" intensity={1} position={[0, -60, 0]} scale={[140, 140, 1]} />
-    </Environment>
-  );
-}
 
 // Lingkar gelang = jumlah lebar manik. Bagian depan (menghadap kamera) = pusat hiasan, sama seperti di kartu.
 function Ring({ strand, catalog }: { strand: Strand; catalog: Catalog }) {
@@ -75,8 +64,6 @@ export function BraceletScene({ strand, catalog }: { strand: Strand; catalog: Ca
     <Canvas flat shadows="percentage" dpr={[1, 2]} camera={{ position: [0, R * 2.4, R * 3.4], fov: 34 }}>
       <color attach="background" args={['#FAF7F4']} />
       <Studio />
-      <hemisphereLight args={['#ffffff', '#f3dfe4', 0.5]} />
-      <directionalLight position={[-40, 90, 60]} intensity={1.4} />
       <Ring strand={strand} catalog={catalog} />
       <ContactShadows position={[0, 0, 0]} scale={R * 6} blur={2.4} opacity={0.5} far={20} resolution={512} color="#5a3540" />
       <OrbitControls enablePan={false} enableZoom={false} autoRotate autoRotateSpeed={0.7} minPolarAngle={0.15} maxPolarAngle={1.3} target={[0, 3, 0]} />

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { validateCatalog } from './validate';
 import { sampleCatalog } from './sample';
 import { findBead, getCatalog, makeUid } from './index';
@@ -138,4 +140,11 @@ describe('koleksi foto, couple, inspirasi', () => {
     duo(c).partner!.cordId = 'senar-habis';
     expect(designUnavailable(duo(c), c)).toBe(true);
   });
+});
+
+test('setiap manik memakai gambar render 3D yang ada di public/beads/3d (scripts/render-manik-3d.mjs)', () => {
+  for (const b of sampleCatalog.beads) {
+    expect(b.image, b.id).toBe(`/beads/3d/${b.id}.webp`);
+    expect(existsSync(join(process.cwd(), 'public', b.image)), `${b.image} belum dirender`).toBe(true);
+  }
 });

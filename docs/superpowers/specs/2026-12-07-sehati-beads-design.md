@@ -168,6 +168,8 @@ Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingk
 
 **Lihat 3D [Keputusan pemilik, 2026-12-09]:** gelang tetap diedit di pratinjau 2D (mudah ditap dan ringan). Tombol **"3D"** di kiri atas pratinjau membuka lembar "Gelang 3D": gelang yang sedang diedit tergeletak dan berputar pelan, dan customer bisa menggeser untuk memutarnya. Tombol nonaktif bila gelang kosong. File 3D baru diunduh saat tombol ditekan. Gelang 3D hanya ada di editor, tidak di koleksi atau "Desainmu siap". Pilihan lain yang tidak dipilih pemilik: editor 3D penuh (manik kecil susah ditap saat gelang bisa diputar) dan pratinjau 3D yang selalu tampil (berat di HP).
 
+**Tampilan manik [Keputusan pemilik, 2026-12-09]:** manik di baki, gelang 2D (editor dan koleksi), dan kartu memakai bentuk dan bahan yang sama dengan animasi 3D. **[Usulan Claude]** Supaya tetap ringan di HP, three.js tidak dijalankan per manik. Tiap jenis manik dirender sekali menjadi gambar (`scripts/render-manik-3d.mjs` → `public/beads/3d/<id>.webp`) dari model dan cahaya yang sama. Render ulang setiap manik di katalog berubah. Gambar ini sementara sampai foto manik asli dari pemilik ada (bagian 9).
+
 ### 7.5 Jalur couple
 
 **[Keputusan pemilik: opsi A]** Satu orang merakit dua gelang.

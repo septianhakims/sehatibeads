@@ -85,7 +85,7 @@ function letterMaterials(letter: string): THREE.Material[] {
   return mats;
 }
 
-// Bentuk timbul dengan lebar 2 satuan (diskalakan ke lebar manik/2), menghadap +z.
+// Bentuk timbul menghadap +z; geometrinya dinormalkan ke lebar 1 lalu diskalakan ke lebar manik.
 function heartShape(): THREE.Shape {
   const s = new THREE.Shape();
   s.moveTo(0, -0.9);
@@ -128,6 +128,12 @@ function shapeGeometry(id: string): THREE.ExtrudeGeometry | null {
   if (hit) return hit;
   const g = new THREE.ExtrudeGeometry(make(), { depth: 0.5, bevelEnabled: true, bevelThickness: 0.18, bevelSize: 0.12, bevelSegments: 6, curveSegments: 24 });
   g.center();
+  // Skala ke lebar 1 (termasuk bevel), jadi di Bead3D cukup dikali lebar manik.
+  g.computeBoundingBox();
+  const size = new THREE.Vector3();
+  g.boundingBox!.getSize(size);
+  const k = 1 / Math.max(size.x, size.y);
+  g.scale(k, k, k);
   shapeCache.set(id, g);
   return g;
 }
@@ -156,7 +162,7 @@ export function Bead3D({ bead, finish = 'mutiara', position, rotation }: {
     }
     const shape = shapeGeometry(bead.id);
     if (shape) {
-      return <mesh castShadow geometry={shape} material={shapeMaterial(bead.tone)} scale={w / 2} />;
+      return <mesh castShadow geometry={shape} material={shapeMaterial(bead.tone)} scale={w} />;
     }
     return (
       <mesh castShadow receiveShadow material={beadMaterial(bead.tone, bead.layer === 'hiasan' ? 'mutiara' : finish)}>

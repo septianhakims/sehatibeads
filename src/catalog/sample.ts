@@ -1,7 +1,8 @@
 import type { Bead, Catalog, CollectionDesign, InspirationDesign, StrandItem } from './types';
 
-// CONTOH — ganti dengan data asli
-const img = (id: string) => `/beads/sample/${id}.svg`;
+// Gambar manik dirender dari model 3D yang sama dengan animasi kemas (scripts/render-manik-3d.mjs).
+// Render ulang setiap manik berubah. Nanti diganti foto manik asli dari pemilik (spec 9).
+const img = (id: string) => `/beads/3d/${id}.webp`;
 
 // CONTOH — ganti dengan data asli
 const baseBeads: Bead[] = ([
