@@ -29,7 +29,8 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
   const crop = card.crop ?? { x: 0, y: 0, zoom: 1 };
   const showPhoto = card.kind === 'foto';
   const broken = !card.photoUrl || failedUrl === card.photoUrl;
-  const textTop = photoTop + photoD + 6;
+  const ringBottom = ringTop + ring; // semua gelang sama ukuran dan sejajar
+  const textTop = Math.min(ringBottom + mm(L.captionGapMm), mm(CARD.heightMm - L.captionHeightMm));
   const overlap = couple ? ring * L.coupleOverlapRatio : 0;
   const ringLeft = (i: number) => (couple ? (i === 0 ? holeCx - ring + overlap : holeCx - overlap) : (width - ring) / 2);
 
@@ -74,7 +75,7 @@ export default function CardPreview({ strands, card, catalog = getCatalog(), sca
           {card.text}
         </p>
       )}
-      <svg aria-hidden="true" className="absolute inset-0" width={width} height={mm(CARD.heightMm)} data-testid="hang-cord">
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-0" width={width} height={mm(CARD.heightMm)} data-testid="hang-cord">
         {strands.map((_, i) => (
           <line key={i} x1={holeCx} y1={holeCy} x2={ringLeft(i) + ring / 2} y2={ringTop} stroke="#EE8DB0" strokeWidth={1} />
         ))}

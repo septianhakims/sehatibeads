@@ -9,5 +9,7 @@ export const CARD_LAYOUT = {
   ringTopRatio: 56 / 178,        // terhadap tinggi kartu
   ringWidthRatio: 96 / 126,      // diameter gelang terhadap lebar kartu (single)
   coupleRingWidthRatio: 0.56,    // diameter tiap gelang pada couple
+  captionGapMm: 2,               // jarak teks di bawah dasar gelang
+  captionHeightMm: 8,            // tinggi satu baris teks, agar tidak keluar kartu
   coupleOverlapRatio: 0.1,       // tumpang tindih terhadap diameter gelang
 } as const;

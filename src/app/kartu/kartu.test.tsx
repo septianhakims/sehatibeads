@@ -155,9 +155,12 @@ test('/siap tanpa strand mengarahkan ke /rakit', () => {
 });
 
 test('cincin menutupi bagian bawah foto dan tergantung dengan tali', () => {
-  render(<CardPreview strands={[strand, strand]} card={{ kind: 'foto', photoUrl: 'blob:x' }} />);
+  render(<CardPreview strands={[strand, strand]} card={{ kind: 'foto', photoUrl: 'blob:x', text: 'a'.repeat(24) }} />);
   const photoTop = parseFloat((document.querySelector('img[src="blob:x"]')!.parentElement as HTMLElement).style.top);
   const rings = screen.getAllByTestId('ring');
   for (const r of rings) expect(parseFloat(r.style.top)).toBeGreaterThan(photoTop);
+  const caption = screen.getByText('a'.repeat(24));
+  const bottom = (r: HTMLElement) => parseFloat(r.style.top) + parseFloat((r.firstElementChild as HTMLElement).style.height);
+  for (const r of rings) expect(parseFloat(caption.style.top)).toBeGreaterThanOrEqual(bottom(r));
   expect(screen.getByTestId('hang-cord').querySelectorAll('line')).toHaveLength(2);
 });
