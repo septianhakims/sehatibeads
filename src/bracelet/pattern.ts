@@ -60,7 +60,7 @@ export function fillPattern(beadIds: string[], pattern: PatternId, count: number
 
 // Ganti semua manik dasar dengan pola; hiasan tetap pada posisi relatifnya, lalu sesuaikan panjang.
 export function buildBase(strand: Strand, beadIds: string[], pattern: PatternId, catalog: Catalog, seed?: number): Strand {
-  const usable = beadIds.filter(id => findBead(catalog, id).available);
+  const usable = beadIds.filter(id => findBead(catalog, id).available).slice(0, 4);
   if (usable.length === 0) return strand;
 
   const oldLen = strand.items.length;

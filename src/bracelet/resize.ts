@@ -19,14 +19,19 @@ export function resizeBase(strand: Strand, catalog: Catalog): Strand {
   let current: Strand = { ...strand, items: [...strand.items] };
   let prev: Strand | null = null;
   let prevState: string | null = null;
+  let single = false;
 
   for (let guard = 0; guard < MAX_ITERATIONS; guard++) {
     const st = lengthStatus(current, catalog);
     if (st.state === 'pas') return current;
 
-    // Satu langkah melompati pita toleransi: berhenti, ambil yang terdekat ke target.
+    // Melompati pita toleransi: turun ke langkah satu manik. Kalau sudah satu-satu dan
+    // masih berbalik (osilasi sejati), berhenti dan ambil yang terdekat ke target.
     if (prev && prevState && prevState !== st.state) {
-      return distanceToTarget(prev, catalog) < distanceToTarget(current, catalog) ? prev : current;
+      if (single) {
+        return distanceToTarget(prev, catalog) < distanceToTarget(current, catalog) ? prev : current;
+      }
+      single = true;
     }
 
     const baseIdx: number[] = [];
@@ -46,7 +51,7 @@ export function resizeBase(strand: Strand, catalog: Catalog): Strand {
       w = fallback.widthMm;
     }
 
-    const n = Math.max(1, Math.round(Math.abs(st.targetMm - st.filledMm) / w));
+    const n = single ? 1 : Math.max(1, Math.round(Math.abs(st.targetMm - st.filledMm) / w));
     let next: StrandItem[];
 
     if (st.state === 'kurang') {

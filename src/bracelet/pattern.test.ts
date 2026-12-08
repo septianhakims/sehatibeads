@@ -44,3 +44,9 @@ test('buildBase mengabaikan manik habis', () => {
   const s = buildBase(strandOf('senar', 16, []), ['rose','pink'], 'seling', sampleCatalog);
   expect(s.items.every(i => i.beadId === 'pink')).toBe(true);
 });
+test('buildBase memakai paling banyak 4 warna', () => {
+  const s = buildBase(strandOf('senar', 16, []), ['pink','mutiara','krem','lilac','biru','mint'], 'seling', sampleCatalog);
+  expect(s.items.length).toBeGreaterThan(0);
+  expect(s.items.every(i => ['pink','mutiara','krem','lilac'].includes(i.beadId))).toBe(true);
+  expect(new Set(s.items.map(i => i.beadId))).toEqual(new Set(['pink','mutiara','krem','lilac']));
+});

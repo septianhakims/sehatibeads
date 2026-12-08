@@ -48,3 +48,10 @@ test('resizeBase berhenti saat satu langkah melompati pita toleransi', () => {
   const { filledMm, targetMm } = lengthStatus(r, cat);
   expect(Math.abs(filledMm - targetMm)).toBeLessThanOrEqual(1.5);
 });
+test('resizeBase turun ke langkah satu manik setelah lompatan pertama melewati toleransi', () => {
+  const beads = sampleCatalog.beads.map(b => (b.id === 'pink' ? { ...b, widthMm: 3 } : b.id === 'mutiara' ? { ...b, widthMm: 7 } : b));
+  const cat = { ...sampleCatalog, beads, cords: sampleCatalog.cords.map(c => ({ ...c, toleranceMm: 3 })) };
+  const s = strandOf('senar', 16, [...Array(10).fill('mutiara'), 'pink']);
+  const r = resizeBase(s, cat);
+  expect(lengthStatus(r, cat).state).toBe('pas');
+});
