@@ -13,7 +13,10 @@ describe('StitchArt', () => {
     const { container } = render(<StitchArt kind="divider" width={200} animate />);
     const { scroll, star } = dividerStitches(4.6);
     expect(container.querySelectorAll('path')).toHaveLength(new Set([...scroll, ...star].map(String)).size);
-    expect(container.querySelector('svg')).toHaveAttribute('role', 'img');
+    const svg = container.querySelector('svg')!;
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg).not.toHaveAttribute('role');
+    expect(svg).not.toHaveAttribute('aria-label');
     expect((container.querySelectorAll('path')[1] as SVGPathElement).style.animationDelay).toBe('5ms');
   });
 });

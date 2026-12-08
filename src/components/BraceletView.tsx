@@ -17,12 +17,13 @@ interface Props {
   onBeadTap?: (uid: string, index: number) => void;
   onGapTap?: (index: number) => void;
   highlightUid?: string;
+  decorative?: boolean; // true: hanya hiasan visual, disembunyikan dari pembaca layar
 }
 
 const SHADOW = 'drop-shadow(0 1.5px 2px rgba(120,60,80,.25))';
 const GAP_HIT = 20;
 
-export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTap, highlightUid }: Props) {
+export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTap, highlightUid, decorative = false }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const prevUids = useRef<Set<string> | null>(null);
 
@@ -72,8 +73,9 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
   return (
     <div
       ref={rootRef}
-      role="group"
-      aria-label="Pratinjau gelang"
+      role={decorative ? undefined : 'group'}
+      aria-label={decorative ? undefined : 'Pratinjau gelang'}
+      aria-hidden={decorative ? true : undefined}
       className="relative"
       style={{ width: size, height: size }}
     >
@@ -84,7 +86,7 @@ export default function BraceletView({ strand, catalog, size, onBeadTap, onGapTa
           // eslint-disable-next-line @next/next/no-img-element -- manik SVG/PNG dengan ukuran piksel pasti; next/image tidak perlu
           <img
             src={bead.image}
-            alt={onBeadTap ? '' : bead.name}
+            alt={onBeadTap || decorative ? '' : bead.name}
             width={p.sizePx}
             height={p.sizePx}
             draggable={false}

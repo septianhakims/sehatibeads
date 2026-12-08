@@ -85,6 +85,20 @@ test('unggah foto: dikompres, disimpan, URL lama dilepas', async () => {
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:foto-1');
 });
 
+test('input unggah nonaktif selama foto diproses', async () => {
+  const user = setup();
+  startSingle();
+  let done!: (b: Blob) => void;
+  compressImage.mockReturnValue(new Promise<Blob>(r => { done = r; }));
+  render(<KartuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kartu foto' }));
+  await user.upload(screen.getByLabelText('Unggah foto'), photo());
+  expect(screen.getByRole('status')).toHaveTextContent('Memproses foto');
+  expect(screen.getByLabelText('Unggah foto')).toBeDisabled();
+  await act(async () => { done(new Blob(['y'], { type: 'image/jpeg' })); });
+  expect(screen.getByLabelText('Ganti foto')).toBeEnabled();
+});
+
 test('kompresi gagal menampilkan pesan', async () => {
   const user = setup();
   startSingle();

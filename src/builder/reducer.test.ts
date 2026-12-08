@@ -129,6 +129,12 @@ describe('reducer', () => {
     expect(reduce(s2, { type: 'undo' }, cat).strands).toEqual(s1.strands);
   });
 
+  test('start mengatur ulang kartu agar desain baru tidak mewarisi foto atau teks', () => {
+    const withCard = reduce(start(), { type: 'setCard', card: { kind: 'foto', photoUrl: 'blob:x', text: 'Raka', crop: { x: 0, y: 0, zoom: 2 } } }, cat);
+    const r = reduce(withCard, { type: 'start', mode: 'single', strand: withCard.strands[0], source: { kind: 'nol' } }, cat);
+    expect(r.card).toEqual({ kind: 'biasa' });
+  });
+
   test('start resets history', () => {
     const s = reduce(start(), { type: 'clear' }, cat);
     expect(s.history).toHaveLength(1);

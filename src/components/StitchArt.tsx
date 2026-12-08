@@ -44,8 +44,7 @@ export function StitchArt({ kind, width, grid = 4.6, animate = false, className 
       viewBox={`${vx} ${vy} ${vw} ${vh}`}
       width={width}
       height={(width * vh) / vw}
-      role="img"
-      aria-label="ornamen jahitan silang"
+      aria-hidden="true"
       className={className}
     >
       {items.map((it, i) => (

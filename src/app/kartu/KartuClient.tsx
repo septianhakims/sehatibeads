@@ -68,7 +68,7 @@ export default function KartuClient() {
             )}
             <label className={outline}>
               {hasPhoto ? 'Ganti foto' : 'Unggah foto'}
-              <input type="file" accept={PHOTO_ACCEPT} onChange={onFile} className="sr-only" />
+              <input type="file" accept={PHOTO_ACCEPT} onChange={onFile} disabled={busy} className="sr-only" />
             </label>
             {busy && <p role="status" className="text-center text-sm text-ink/70">Memproses foto…</p>}
             {error && <p role="alert" className="text-center text-sm text-ink">{error}</p>}

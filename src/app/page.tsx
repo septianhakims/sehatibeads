@@ -18,7 +18,7 @@ export default function Home() {
         <h1 className="font-serif text-5xl font-semibold text-ink">
           Sehati <i className="text-accent">Beads</i>
         </h1>
-        {first && <BraceletView strand={first.strand} catalog={catalog} size={160} />}
+        {first && <BraceletView strand={first.strand} catalog={catalog} size={160} decorative />}
         <div className="mt-2 flex w-full flex-col gap-3">
           <DoorButton href="/rakit" variant="primary">Rakit Gelangmu</DoorButton>
           <DoorButton href="/koleksi" variant="outline">Lihat Koleksi</DoorButton>

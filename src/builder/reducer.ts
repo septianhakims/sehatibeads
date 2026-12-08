@@ -53,8 +53,8 @@ function applyEdit(state: BuilderState, strand: Strand, result: EditResult): Bui
 
 export function reduce(state: BuilderState, action: Action, catalog: Catalog): BuilderState {
   switch (action.type) {
-    case 'start':
-      return { ...state, mode: action.mode, strands: [action.strand], source: action.source, active: 0, history: [], message: undefined };
+    case 'start': // desain baru: kartu juga mulai dari awal (tanpa foto/teks desain sebelumnya)
+      return { ...state, mode: action.mode, strands: [action.strand], source: action.source, active: 0, history: [], message: undefined, card: { kind: 'biasa' } };
     case 'setCard':
       return { ...state, card: action.card };
     case 'dismissMessage':

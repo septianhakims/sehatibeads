@@ -36,3 +36,11 @@ test('titik sisip mengikuti arah cincin: gap 1 di kanan titik bawah', () => {
   expect(left('Sisipkan di posisi 2')).toBeGreaterThan(120);
   expect(left('Sisipkan di posisi 10')).toBeLessThan(120);
 });
+
+test('decorative: gambar alt kosong dan pembungkus aria-hidden', () => {
+  const { container } = render(<BraceletView strand={strandOf('senar', 16, ['pink', 'ikan'])} catalog={sampleCatalog} size={240} decorative />);
+  expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  const root = container.firstElementChild!;
+  expect(root).toHaveAttribute('aria-hidden', 'true');
+  root.querySelectorAll('img').forEach(img => expect(img).toHaveAttribute('alt', ''));
+});
