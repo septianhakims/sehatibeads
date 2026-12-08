@@ -216,3 +216,60 @@ test('/rakit/tali: couple from=nol menerapkan ukuran ke gelang aktif', async () 
   expect(s.strands).toHaveLength(2);
   expect(s.strands.map(x => x.wristCm)).toEqual([16, 17]);
 });
+
+test('CordPicker: Ukuran lain menerima koma desimal', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<CordPicker value={{ cordId: 'senar' }} onChange={onChange} />);
+  expect(screen.queryByLabelText('Ukuran pergelangan (cm)')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Ukuran lain' }));
+  expect(screen.getByRole('button', { name: 'Ukuran lain' })).toHaveAttribute('aria-pressed', 'true');
+  await user.type(screen.getByLabelText('Ukuran pergelangan (cm)'), '15,5');
+  expect(onChange).toHaveBeenLastCalledWith({ cordId: 'senar', wristCm: 15.5 });
+  await user.tab();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('CordPicker: Ukuran lain di luar rentang menampilkan galat tanpa onChange', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<CordPicker value={{}} onChange={onChange} />);
+  await user.click(screen.getByRole('button', { name: 'Ukuran lain' }));
+  const input = screen.getByLabelText('Ukuran pergelangan (cm)');
+  await user.type(input, '25');
+  await user.tab();
+  expect(screen.getByRole('alert')).toHaveTextContent('Ukuran 12–22 cm');
+  expect(input).toHaveAttribute('aria-invalid', 'true');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('CordPicker: Ukuran lain dibulatkan ke langkah katalog dan nilai bukan pilihan terbuka otomatis', async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  const { unmount } = render(<CordPicker value={{}} onChange={onChange} />);
+  await user.click(screen.getByRole('button', { name: 'Ukuran lain' }));
+  await user.type(screen.getByLabelText('Ukuran pergelangan (cm)'), '15.4');
+  expect(onChange).toHaveBeenLastCalledWith({ wristCm: 15.5 });
+  unmount();
+  render(<CordPicker value={{ wristCm: 15.5 }} onChange={onChange} />);
+  expect(screen.getByLabelText('Ukuran pergelangan (cm)')).toHaveValue('15,5');
+  expect(screen.getByRole('button', { name: '16 cm' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('/rakit/bantu: menerima ukuran di dalam rentang katalog', () => {
+  params = new URLSearchParams('cord=senar&wrist=15.5');
+  render(<BantuClient />);
+  expect(replace).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: 'Lihat usulan' })).toBeInTheDocument();
+});
+
+test('/rakit/bantu: ukuran di luar rentang atau di luar langkah dialihkan', async () => {
+  params = new URLSearchParams('cord=senar&wrist=25');
+  const { unmount } = render(<BantuClient />);
+  await waitFor(() => expect(replace).toHaveBeenCalled());
+  unmount();
+  replace.mockReset();
+  params = new URLSearchParams('cord=senar&wrist=15.3');
+  render(<BantuClient />);
+  await waitFor(() => expect(replace).toHaveBeenCalled());
+});

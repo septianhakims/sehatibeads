@@ -49,6 +49,20 @@ test('nara memuat N-A-R-A berurutan (melingkar, terpusat di sambungan) dengan sa
   expect(groups.size).toBe(1);
   expect([...groups][0]).toBeTruthy();
 });
+test('rentang pergelangan contoh 12-22 cm langkah 0,5', () => {
+  expect(sampleCatalog.wristRangeCm).toEqual({ min: 12, max: 22, step: 0.5 });
+});
+test('menolak rentang pergelangan tidak valid', () => {
+  const c = structuredClone(sampleCatalog); c.wristRangeCm = { min: 22, max: 12, step: 0.5 };
+  expect(validateCatalog(c)).toContain('rentang pergelangan tidak valid');
+  const d = structuredClone(sampleCatalog); d.wristRangeCm = { min: 12, max: 22, step: 0 };
+  expect(validateCatalog(d)).toContain('rentang pergelangan tidak valid');
+});
+test('menolak pilihan pergelangan di luar rentang atau langkah', () => {
+  const c = structuredClone(sampleCatalog); c.wristOptionsCm = [16, 30, 15.3];
+  expect(validateCatalog(c)).toContain('ukuran pergelangan di luar rentang: 30');
+  expect(validateCatalog(c)).toContain('ukuran pergelangan di luar rentang: 15.3');
+});
 test('cloud memakai rose yang habis', () => {
   const cloud = sampleCatalog.collections.find(c => c.slug === 'cloud')!;
   expect(cloud.strand.items.some(i => i.beadId === 'rose')).toBe(true);

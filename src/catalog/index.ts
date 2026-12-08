@@ -3,6 +3,7 @@ import type { Bead, Catalog } from './types';
 
 export * from './types';
 export { validateCatalog } from './validate';
+export { formatCm, isValidWristCm, parseWristCm, snapWristCm, wristRangeText } from './wrist';
 
 export function getCatalog(): Catalog {
   return sampleCatalog;

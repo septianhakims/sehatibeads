@@ -92,4 +92,6 @@ export const sampleCatalog: Catalog = {
   ],
   collections,
   wristOptionsCm: [14, 15, 16, 17, 18],
+  // CONTOH — ganti dengan data asli
+  wristRangeCm: { min: 12, max: 22, step: 0.5 },
 };

@@ -1,4 +1,5 @@
 import type { Catalog } from './types';
+import { isValidWristCm } from './wrist';
 
 export function validateCatalog(c: Catalog): string[] {
   const errors: string[] = [];
@@ -19,6 +20,14 @@ export function validateCatalog(c: Catalog): string[] {
     if (!cordIds.has(col.strand.cordId)) errors.push(`koleksi ${col.slug} memakai tali tidak dikenal: ${col.strand.cordId}`);
     for (const it of col.strand.items) {
       if (!beadIds.has(it.beadId)) errors.push(`koleksi ${col.slug} memakai manik tidak dikenal: ${it.beadId}`);
+    }
+  }
+  const { min, max, step } = c.wristRangeCm;
+  if (!(min > 0 && max > min && step > 0)) {
+    errors.push('rentang pergelangan tidak valid');
+  } else {
+    for (const cm of c.wristOptionsCm) {
+      if (!isValidWristCm(cm, c)) errors.push(`ukuran pergelangan di luar rentang: ${cm}`);
     }
   }
   return errors;

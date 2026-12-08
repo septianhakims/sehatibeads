@@ -11,4 +11,8 @@ export interface Cord { id: string; name: string; note: string; allowanceMm: num
 export interface StrandItem { uid: string; beadId: string; groupId?: string; }
 export interface Strand { cordId: string; wristCm: number; items: StrandItem[]; }
 export interface CollectionDesign { slug: string; name: string; description: string; strand: Strand; priceIdr: number | null; }
-export interface Catalog { beads: Bead[]; cords: Cord[]; collections: CollectionDesign[]; wristOptionsCm: number[]; }
+export interface Catalog {
+  beads: Bead[]; cords: Cord[]; collections: CollectionDesign[];
+  wristOptionsCm: number[];                                // pilihan cepat (chip)
+  wristRangeCm: { min: number; max: number; step: number }; // batas "Ukuran lain", dalam cm
+}

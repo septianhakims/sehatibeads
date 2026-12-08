@@ -7,7 +7,7 @@ import BraceletView from '@/components/BraceletView';
 import { suggestDesigns } from '@/bracelet/suggest';
 import type { Vibe } from '@/bracelet/suggest';
 import { useBuilder } from '@/builder/store';
-import { getCatalog } from '@/catalog';
+import { getCatalog, isValidWristCm } from '@/catalog';
 import type { Strand } from '@/catalog';
 
 const VIBES: { id: Vibe; label: string }[] = [
@@ -29,7 +29,7 @@ export default function BantuClient() {
   const cordParam = params.get('cord');
   const wristParam = Number(params.get('wrist'));
   const cordOk = catalog.cords.some(c => c.id === cordParam && c.available);
-  const wristOk = catalog.wristOptionsCm.includes(wristParam);
+  const wristOk = isValidWristCm(wristParam, catalog);
   const valid = cordOk && wristOk && cordParam !== null;
 
   useEffect(() => {

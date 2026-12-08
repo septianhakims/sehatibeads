@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Shell from '@/components/Shell';
 import CardPreview from '@/components/CardPreview';
-import { getCatalog } from '@/catalog';
+import { formatCm, getCatalog } from '@/catalog';
 import { useBuilder } from '@/builder/store';
 import { useRequireStrands } from '@/builder/useRequireStrands';
 
@@ -23,7 +23,7 @@ export default function SiapClient() {
           {strands.map((s, i) => (
             <li key={i}>
               {strands.length > 1 ? `Gelang ${i + 1}: ` : ''}
-              {catalog.cords.find(c => c.id === s.cordId)?.name ?? s.cordId} · {s.wristCm} cm · {s.items.length} manik
+              {catalog.cords.find(c => c.id === s.cordId)?.name ?? s.cordId} · {formatCm(s.wristCm)} cm · {s.items.length} manik
             </li>
           ))}
           <li>{card.kind === 'foto' ? 'Kartu foto' : 'Kartu biasa'}</li>
