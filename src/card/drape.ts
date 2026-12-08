@@ -64,12 +64,14 @@ export function sagOf(chord: number, a: number): number {
 // Sisi depan gelang yang dililitkan di kartu lewat dua takik samping: separuh panjang gelang,
 // menggantung karena gravitasi. Lebih panjang dari jarak takik: melengkung (catenary);
 // lebih pendek: tali elastis tertarik, tapi tetap diberi lendut minimal `minSagMm` agar wajar.
-export function drapeFront(strand: Strand, catalog: Catalog, chordMm: number, minSagMm: number): Drape {
+// `centerMm` memilih titik gelang yang ada di tengah bentangan (bawaan: frontCenterMm); untuk sisi
+// belakang kartu pakai frontCenterMm + total/2 dan cerminkan x.
+export function drapeFront(strand: Strand, catalog: Catalog, chordMm: number, minSagMm: number, centerMm?: number): Drape {
   const w = widths(strand, catalog);
   const total = w.reduce((a, b) => a + b, 0);
   if (total <= 0 || chordMm <= 0) return { beads: [], sagMm: 0 };
   const half = total / 2;
-  const start = frontCenterMm(strand, catalog) - half / 2;
+  const start = (centerMm ?? frontCenterMm(strand, catalog)) - half / 2;
 
   // Manik yang titik tengahnya ada di jendela depan, urut kiri ke kanan (indeks naik, melingkar).
   const front: { i: number; s: number }[] = [];

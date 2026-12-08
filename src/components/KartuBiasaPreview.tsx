@@ -15,8 +15,9 @@ export default function KartuBiasaPreview({ strands, catalog, width = K.previewW
   const height = width * K.aspect;
   const pxPerMm = width / K.widthMm;
   const chordMm = (K.notchRight.x - K.notchLeft.x) * K.widthMm;
-  const maxBead = Math.max(0, ...strands.flatMap(s => s.items.map(it => findBead(catalog, it.beadId).widthMm)));
-  const spread = strands.length > 1 ? maxBead / 2 + 0.3 : 0; // mm dari ujung V
+  // Jarak dua gelang couple di takik: setengah manik dasar terbesar (charm boleh saling tumpang).
+  const maxBase = Math.max(0, ...strands.flatMap(s => s.items.map(it => findBead(catalog, it.beadId)).filter(b => b.layer === 'dasar').map(b => b.widthMm)));
+  const spread = strands.length > 1 ? maxBase / 2 + 0.3 : 0; // mm dari ujung V
 
   return (
     <div role="img" aria-label="Pratinjau kartu" className="relative mx-auto" style={{ width: px(width), height: px(height) }}>

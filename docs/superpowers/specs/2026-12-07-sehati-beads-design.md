@@ -184,10 +184,11 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 - Pilihan: **Kartu biasa** atau **Kartu foto**.
 - **Kartu biasa [Keputusan pemilik, 2026-12-08]:** desain bawaan dari pemilik. Kartu pink dengan lubang gantung, logo sehati beads, dan tulisan "Thank you for supporting our little dream. Hope this little treasure makes you smile!". Gambar ada di `public/kartu/kartu-biasa.webp`, dipotong dari `assets/kartu/kartu-biasa-sumber.jpg`. Kartu biasa tidak bisa dikustom dan tidak punya tulisan custom.
   - Gelang dililit lewat **dua takik V** di sisi kiri dan kanan. Dari depan hanya tampil **separuh gelang**, yang melengkung ke bawah karena gravitasi.
+  - **[Keputusan pemilik, 2026-12-08]** Gelang tergantung **di bawah logo "sehati beads" dan di atas tulisan "Thank you…"**. Karena itu takik dipindah ke celah tersebut: ujungnya di y 790 dari 1297 px. **Kartu fisik harus dipotong di tinggi yang sama.** Gambar diproses ulang dengan `scripts/proses-kartu-biasa.py`. Gelang 16 cm pas di celah; gelang yang lebih panjang melengkung lebih dalam dan bisa menutupi tulisan.
   - Lengkungnya dihitung dari setengah panjang gelang dan jarak antar-takik, memakai kurva tali menggantung (catenary). Gelang yang lebih panjang melengkung lebih dalam.
   - Kalau setengah gelang lebih pendek dari jarak takik, tali elastis tertarik dan manik merenggang, dengan lengkung minimal 2 mm.
   - **[Usulan Claude]** Bagian yang menghadap depan dipusatkan pada hiasan (huruf dan charm, dibobot lebarnya). Nama di sambungan berarti nama di depan. Tanpa hiasan, sambungan ada di depan.
-  - Couple: dua gelang di satu kartu lewat takik yang sama. Satu gelang sedikit di atas ujung V dan satu sedikit di bawah.
+  - Couple: dua gelang di satu kartu lewat takik yang sama. Satu gelang sedikit di atas ujung V dan satu sedikit di bawah, berjarak setengah manik dasar terbesar.
   - **[Menunggu data]** Lebar kartu asli. Sementara dipakai 9 cm; angkanya ada di `KARTU_BIASA.widthMm` (`src/card/config.ts`). File desain asli beresolusi tinggi dibutuhkan untuk cetak.
 - **Kartu foto [Keputusan pemilik, 2026-12-08]:** desainnya terpisah dari kartu biasa dan **[Menunggu data: desain dari pemilik]**. Sementara memakai tata letak lama: foto bulat, gelang tergantung dari lubang, dan teks pendek opsional seperti "Raka & Nara". Unggah foto PNG/JPG.
 - **Preview langsung:** gelang (atau dua gelang untuk couple) tampil di kartu persis seperti yang akan diterima.

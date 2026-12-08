@@ -16,14 +16,17 @@ export const CARD_LAYOUT = {
 
 // Kartu biasa: desain bawaan Sehati Beads. Gelang dililit lewat dua takik samping, jadi dari depan
 // tampil separuh gelang yang melendut karena gravitasi. Gambar public/kartu/kartu-biasa.webp dipotong
-// dari assets/kartu/kartu-biasa-sumber.jpg (kartu 1351 x 1297 px); posisi di bawah diukur dari gambar itu.
+// dari assets/kartu/kartu-biasa-sumber.jpg (kartu 1351 x 1297 px) lewat scripts/proses-kartu-biasa.py; posisi di bawah
+// diukur dari gambar itu. [Keputusan pemilik, 2026-12-08] Takik dipindah ke celah antara logo dan tulisan (y 790),
+// jadi gelang tergantung di bawah "sehati beads" dan di atas "Thank you…"; kartu fisik dipotong di tinggi yang sama.
 // [Menunggu data] lebar kartu asli; sementara 90 mm.
 export const KARTU_BIASA = {
   image: '/kartu/kartu-biasa.webp',
   widthMm: 90,
   aspect: 1297 / 1351,                          // tinggi / lebar
-  notchLeft: { x: 51 / 1351, y: 648 / 1297 },   // ujung takik, relatif terhadap lebar / tinggi kartu
-  notchRight: { x: 1299 / 1351, y: 648 / 1297 },
+  notchLeft: { x: 51 / 1351, y: 790 / 1297 },   // ujung takik, relatif terhadap lebar / tinggi kartu
+  notchRight: { x: 1299 / 1351, y: 790 / 1297 },
+  holeY: 122 / 1297,                            // pusat lubang gantung, relatif terhadap tinggi kartu
   notchSlope: 49 / 135,                         // sisi V takik: geser keluar per geser vertikal
   minSagMm: 2,                                  // lendut minimal saat tali elastis tertarik
   previewWidthPx: 330,
