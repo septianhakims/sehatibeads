@@ -1,0 +1,145 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { getCatalog } from '@/catalog';
+import { initialState } from '@/builder/reducer';
+import { useBuilder } from '@/builder/store';
+import CordPicker from '@/components/CordPicker';
+import RakitPage from './page';
+import TaliClient from './tali/TaliClient';
+import BantuClient from './bantu/BantuClient';
+
+const push = vi.fn();
+const replace = vi.fn();
+let params = new URLSearchParams();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push, replace }),
+  useSearchParams: () => params,
+}));
+
+beforeEach(() => {
+  push.mockReset();
+  replace.mockReset();
+  params = new URLSearchParams();
+  sessionStorage.clear();
+  useBuilder.setState(initialState);
+});
+
+test('/rakit: inspirasi adalah tombol utama', () => {
+  render(<RakitPage />);
+  const links = screen.getAllByRole('link');
+  expect(links[0]).toHaveAccessibleName('Mulai dari inspirasi');
+  expect(links[0]).toHaveAttribute('href', '/koleksi?remix=1');
+  expect(screen.getByRole('link', { name: 'Bantu aku pilih' })).toHaveAttribute('href', '/rakit/tali?next=/rakit/bantu');
+  expect(screen.getByRole('link', { name: 'Rakit dari nol' })).toHaveAttribute('href', '/rakit/tali?next=/rakit/editor&from=nol');
+});
+
+test('/rakit/tali: Lanjut nonaktif sampai tali dan ukuran dipilih', async () => {
+  const user = userEvent.setup();
+  render(<TaliClient />);
+  const lanjut = screen.getByRole('button', { name: 'Lanjut' });
+  expect(lanjut).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  expect(lanjut).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  expect(lanjut).toBeEnabled();
+});
+
+test('/rakit/tali: tali habis tidak bisa dipilih', async () => {
+  const user = userEvent.setup();
+  const base = getCatalog();
+  const catalog = { ...base, cords: base.cords.map(c => (c.id === 'benang' ? { ...c, available: false } : c)) };
+  const onChange = vi.fn();
+  render(<CordPicker value={{}} onChange={onChange} catalog={catalog} />);
+  const habis = screen.getByRole('button', { name: /Tali benang/ });
+  expect(habis).toHaveAttribute('aria-disabled', 'true');
+  await user.click(habis);
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('/rakit/tali: cara ukur membuka lembar bawah dengan 3 langkah', async () => {
+  const user = userEvent.setup();
+  render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: 'cara ukur pakai benang' }));
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.querySelectorAll('li')).toHaveLength(3);
+  await user.click(screen.getByRole('button', { name: 'Tutup' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('/rakit/tali: from=nol memulai gelang dan menuju editor dengan pilihan', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=nol');
+  render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  const s = useBuilder.getState();
+  expect(s.mode).toBe('single');
+  expect(s.source).toEqual({ kind: 'nol' });
+  expect(s.strands[0].cordId).toBe('senar');
+  expect(s.strands[0].items.length).toBeGreaterThan(0);
+  expect(push).toHaveBeenCalledWith('/rakit/editor?cord=senar&wrist=16');
+});
+
+test('/rakit/tali: next dengan query memakai &, dan next asing ditolak', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams([['next', '/rakit/bantu?x=1']]);
+  const { unmount } = render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  expect(push).toHaveBeenLastCalledWith('/rakit/bantu?x=1&cord=senar&wrist=16');
+  expect(useBuilder.getState().strands).toHaveLength(0);
+  unmount();
+  params = new URLSearchParams([['next', 'https://evil.example']]);
+  render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  expect(push).toHaveBeenLastCalledWith('/rakit/editor?cord=senar&wrist=16');
+});
+
+test('/rakit/bantu: tanpa pilihan tali dialihkan ke tali', async () => {
+  render(<BantuClient />);
+  await waitFor(() => expect(replace).toHaveBeenCalledWith('/rakit/tali?next=/rakit/bantu'));
+});
+
+test('/rakit/bantu: menampilkan 3 usulan setelah menjawab', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('cord=senar&wrist=16');
+  render(<BantuClient />);
+  expect(replace).not.toHaveBeenCalled();
+  const lihat = screen.getByRole('button', { name: 'Lihat usulan' });
+  expect(lihat).toBeDisabled();
+  await user.click(screen.getByRole('button', { name: 'Kalem' }));
+  await user.click(screen.getByRole('button', { name: 'Pink' }));
+  expect(lihat).toBeEnabled();
+  await user.click(lihat);
+  expect(screen.getAllByRole('button', { name: 'Pakai desain ini' })).toHaveLength(3);
+});
+
+test('/rakit/bantu: vibe Couple memulai mode couple lalu ke editor', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('cord=senar&wrist=16');
+  render(<BantuClient />);
+  await user.click(screen.getByRole('button', { name: 'Couple' }));
+  await user.click(screen.getByRole('button', { name: 'Pink' }));
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  await user.click(screen.getAllByRole('button', { name: 'Pakai desain ini' })[0]);
+  const s = useBuilder.getState();
+  expect(s.mode).toBe('couple');
+  expect(s.source).toEqual({ kind: 'bantu' });
+  expect(push).toHaveBeenCalledWith('/rakit/editor');
+});
+
+test('/rakit/bantu: Kalem memakai mode single', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('cord=senar&wrist=16');
+  render(<BantuClient />);
+  await user.click(screen.getByRole('button', { name: 'Kalem' }));
+  await user.click(screen.getByRole('button', { name: 'Pink' }));
+  await user.click(screen.getByRole('button', { name: 'Lihat usulan' }));
+  await user.click(screen.getAllByRole('button', { name: 'Pakai desain ini' })[1]);
+  expect(useBuilder.getState().mode).toBe('single');
+});

@@ -1,0 +1,53 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Shell from '@/components/Shell';
+import CordPicker from '@/components/CordPicker';
+import type { CordChoice } from '@/components/CordPicker';
+import { buildBase } from '@/bracelet/pattern';
+import { useBuilder } from '@/builder/store';
+import { getCatalog } from '@/catalog';
+
+const DEFAULT_NEXT = '/rakit/editor';
+
+export default function TaliClient() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const dispatch = useBuilder(s => s.dispatch);
+  const [choice, setChoice] = useState<CordChoice>({});
+
+  const rawNext = params.get('next');
+  const next = rawNext !== null && rawNext.startsWith('/rakit/') ? rawNext : DEFAULT_NEXT;
+  const ready = choice.cordId !== undefined && choice.wristCm !== undefined;
+
+  function proceed() {
+    if (choice.cordId === undefined || choice.wristCm === undefined) return;
+    const { cordId, wristCm } = choice;
+    if (params.get('from') === 'nol') {
+      const catalog = getCatalog();
+      const ids = catalog.beads.filter(b => b.layer === 'dasar' && b.available).slice(0, 2).map(b => b.id);
+      const strand = buildBase({ cordId, wristCm, items: [] }, ids, 'seling', catalog);
+      dispatch({ type: 'start', mode: 'single', strand, source: { kind: 'nol' } });
+    }
+    const sep = next.includes('?') ? '&' : '?';
+    router.push(`${next}${sep}cord=${encodeURIComponent(cordId)}&wrist=${wristCm}`);
+  }
+
+  return (
+    <Shell>
+      <div className="flex flex-col gap-6 pb-8 pt-2">
+        <h1 className="font-serif text-4xl font-semibold text-ink">Tali & ukuran</h1>
+        <CordPicker value={choice} onChange={setChoice} />
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={proceed}
+          className="min-h-12 w-full rounded-full bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-40"
+        >
+          Lanjut
+        </button>
+      </div>
+    </Shell>
+  );
+}
