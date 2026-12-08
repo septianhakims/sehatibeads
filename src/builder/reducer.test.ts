@@ -14,6 +14,30 @@ const start = () =>
     cat,
   );
 
+describe('reducer start dengan partner', () => {
+  const a = strandOf('senar', 16, []);
+  const b = { ...strandOf('senar', 17, []), items: [{ uid: 'p1', beadId: 'biru' }] };
+  test('couple + partner: dua gelang, aktif 0, riwayat kosong', () => {
+    const s = reduce({ ...initialState, active: 1, history: [[a]] }, { type: 'start', mode: 'couple', strand: a, partner: b, source: { kind: 'koleksi', slug: 'sehati-duo' } }, cat);
+    expect(s.strands).toEqual([a, b]);
+    expect(s.active).toBe(0);
+    expect(s.history).toEqual([]);
+    expect(s.mode).toBe('couple');
+  });
+  test('tanpa partner perilaku tetap: satu gelang', () => {
+    const s = reduce(initialState, { type: 'start', mode: 'couple', strand: a, source: { kind: 'nol' } }, cat);
+    expect(s.strands).toEqual([a]);
+  });
+  test('partner diabaikan di mode single', () => {
+    const s = reduce(initialState, { type: 'start', mode: 'single', strand: a, partner: b, source: { kind: 'nol' } }, cat);
+    expect(s.strands).toEqual([a]);
+  });
+  test('source inspirasi diterima', () => {
+    const s = reduce(initialState, { type: 'start', mode: 'single', strand: a, source: { kind: 'inspirasi', slug: 'manis' } }, cat);
+    expect(s.source).toEqual({ kind: 'inspirasi', slug: 'manis' });
+  });
+});
+
 describe('reducer', () => {
   test('undo mengembalikan strand sebelum aksi', () => {
     const s1 = start();

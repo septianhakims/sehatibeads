@@ -12,11 +12,11 @@ export interface CardChoice { kind: 'biasa' | 'foto'; photoUrl?: string; text?: 
 export interface BuilderState {
   mode: Mode; active: 0 | 1;            // gelang aktif (1 hanya untuk couple)
   strands: Strand[];                    // panjang 1 (single) atau 2 (couple)
-  source?: { kind: 'koleksi' | 'bantu' | 'nol'; slug?: string };
+  source?: { kind: 'koleksi' | 'inspirasi' | 'bantu' | 'nol'; slug?: string };
   card: CardChoice; history: Strand[][]; message?: string;  // message = teks ERROR_TEXT terakhir, untuk toast
 }
 export type Action =
-  | { type: 'start'; mode: Mode; strand: Strand; source: BuilderState['source'] }
+  | { type: 'start'; mode: Mode; strand: Strand; partner?: Strand; source: BuilderState['source'] }
   | { type: 'setCord'; cordId: string } | { type: 'setWrist'; wristCm: number }
   | { type: 'applyPattern'; beadIds: string[]; pattern: PatternId; seed?: number }
   | { type: 'tapBase'; beadId: string; atIndex?: number }
@@ -54,7 +54,7 @@ function applyEdit(state: BuilderState, strand: Strand, result: EditResult): Bui
 export function reduce(state: BuilderState, action: Action, catalog: Catalog): BuilderState {
   switch (action.type) {
     case 'start': // desain baru: kartu juga mulai dari awal (tanpa foto/teks desain sebelumnya)
-      return { ...state, mode: action.mode, strands: [action.strand], source: action.source, active: 0, history: [], message: undefined, card: { kind: 'biasa' } };
+      return { ...state, mode: action.mode, strands: action.mode === 'couple' && action.partner ? [action.strand, action.partner] : [action.strand], source: action.source, active: 0, history: [], message: undefined, card: { kind: 'biasa' } };
     case 'setCard':
       return { ...state, card: action.card };
     case 'dismissMessage':
