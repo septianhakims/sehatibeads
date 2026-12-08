@@ -18,3 +18,28 @@ test('status memakai toleransi ±3 mm', () => {
   expect(lengthStatus(s(57), sampleCatalog).state).toBe('pas');    // 171
   expect(lengthStatus(s(58), sampleCatalog).state).toBe('lebih');  // 174
 });
+
+function cloneWith(bead: { id: string; widthMm: number } | null, tolerance?: number) {
+  return {
+    ...sampleCatalog,
+    beads: bead
+      ? [...sampleCatalog.beads, { ...sampleCatalog.beads.find(b => b.layer === 'dasar')!, ...bead }]
+      : sampleCatalog.beads,
+    cords: sampleCatalog.cords.map(c => (tolerance === undefined ? c : { ...c, toleranceMm: tolerance })),
+  };
+}
+
+test('lebar pecahan tepat di batas toleransi dianggap pas', () => {
+  const cat = cloneWith({ id: 'pecahan', widthMm: 2.5 }, 2.5);
+  expect(lengthStatus(strandOf('senar', 16, Array(67).fill('pecahan')), cat).state).toBe('pas'); // 167.5, selisih 2.5
+  expect(lengthStatus(strandOf('senar', 16, Array(66).fill('pecahan')), cat).state).toBe('kurang'); // 165
+});
+
+test('galat pembulatan float tidak membuat status meleset', () => {
+  const cat = cloneWith({ id: 'sepersepuluh', widthMm: 0.1 }, 0);
+  expect(lengthStatus(strandOf('senar', 16, Array(1700).fill('sepersepuluh')), cat).state).toBe('pas');
+});
+
+test('tali tidak dikenal melempar galat', () => {
+  expect(() => targetLengthMm(strandOf('tidak-ada', 16, []), sampleCatalog)).toThrow('tali tidak dikenal: tidak-ada');
+});

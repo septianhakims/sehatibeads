@@ -25,6 +25,6 @@ export function lengthStatus(strand: Strand, catalog: Catalog): { filledMm: numb
   const targetMm = targetLengthMm(strand, catalog);
   const { toleranceMm } = findCord(strand, catalog);
   const diff = filledMm - targetMm;
-  const state: LengthState = Math.abs(diff) <= toleranceMm ? 'pas' : diff < 0 ? 'kurang' : 'lebih';
+  const state: LengthState = Math.abs(diff) <= toleranceMm + 1e-6 ? 'pas' : diff < 0 ? 'kurang' : 'lebih';
   return { filledMm, targetMm, state };
 }
