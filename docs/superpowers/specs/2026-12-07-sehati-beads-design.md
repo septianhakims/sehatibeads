@@ -229,6 +229,14 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 
 ### 7.8 Desain siap, keranjang, dan pesan
 
+**[Keputusan pemilik, 2026-12-09] Tahap pertama: pesan langsung lewat WhatsApp, tanpa database.** Alur lengkap di bawah (kode desain, keranjang, kode pesanan, halaman pesanan dengan foto kartu) ditunda.
+- Layar "Desainmu siap" punya tombol **"Pesan via WhatsApp"** yang membuka chat ke nomor admin (`src/order/config.ts`) dengan teks otomatis: asal desain (koleksi, inspirasi, Bantu aku pilih, atau rakit sendiri), tali, ukuran, model gelang kalau ada tali kosong, hiasan (huruf dibaca sebagai kata), jenis kartu, dan **link desain**.
+- **Link desain** (`/desain#…`) menyimpan seluruh desain di dalam link itu sendiri: tali, ukuran, urutan manik (deretan yang sama diringkas), dan jenis kartu. Bagian setelah `#` tidak pernah dikirim ke server. Hanya huruf kecil, angka, dan `- . , : !`, supaya link tidak rusak oleh format teks WhatsApp. Link yang rusak atau memakai manik yang sudah tidak ada di katalog ditolak dengan penjelasan.
+- Halaman **/desain** untuk admin berisi gambar gelang, **urutan manik bernomor** mulai dari simpul (tali kosong berurutan jadi satu baris tanpa nomor, dengan panjangnya), jumlah per jenis manik plus total tali kosong, dan pratinjau kartu biasa. Halaman ini tidak diindeks mesin pencari.
+- Kartu foto: fotonya tidak ikut di link. Pesan WhatsApp menulis "fotonya aku kirim di chat ini", dan layar "Desainmu siap" mengingatkan customer untuk mengirim foto di chat.
+- Satu gelang (atau satu paket couple) per pesan. Keranjang untuk beberapa gelang sekaligus menyusul.
+- Harga dan ongkir tetap dikonfirmasi admin di chat.
+
 **[Keputusan pemilik]** Satu pesanan bisa berisi lebih dari satu gelang. Pacar pemilik sudah sering mendapat pembeli yang membeli beberapa gelang sekaligus.
 
 Istilah:
@@ -297,7 +305,7 @@ Alur:
 4. **Kartu:** ukuran fisik, posisi lubang, dan desain kartu biasa.
 5. **Koleksi siap pakai:** daftar desain awal beserta nama dan harga.
 6. **Pouch kemasan:** ukuran (lebar × tinggi) dan foto depan-belakang.
-7. **Nomor WhatsApp admin**, dan nama domain kalau sudah dipilih.
+7. **Nomor WhatsApp admin**: 0815-3540-0881, diterima 2026-12-09 dan disimpan di `src/order/config.ts`. **[Menunggu data]** Nama domain, kalau sudah dipilih.
 8. **Aturan harga.** Pemilik menundanya. Saat mockup, pemilik ditanya pilihan antara harga per manik atau harga paket ditambah biaya hiasan, dan belum memilih.
 
 ## 10. Keputusan untuk builder
