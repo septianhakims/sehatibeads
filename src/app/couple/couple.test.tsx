@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { initialState } from '@/builder/reducer';
@@ -18,7 +18,7 @@ function startCouple() {
     type: 'start', mode: 'couple', source: { kind: 'nol' },
     strand: { cordId: 'senar', wristCm: 16, items: [] },
   });
-  useBuilder.getState().dispatch({ type: 'clear' });
+  useBuilder.getState().dispatch({ type: 'applyPattern', beadIds: ['pink', 'mutiara'], pattern: 'seling' });
 }
 
 beforeEach(() => {
@@ -31,8 +31,9 @@ beforeEach(() => {
 test('/couple: tiga pintu membawa mode=couple', () => {
   render(<CouplePage />);
   expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-  const links = screen.getAllByRole('link');
+  const links = within(screen.getByRole('main')).getAllByRole('link');
   expect(links).toHaveLength(3);
+  expect(links[0]).toHaveAccessibleDescription('Pilih desain jadi, lalu ubah warna atau tambah hiasan.');
   expect(links[0]).toHaveAttribute('href', '/rakit/inspirasi?mode=couple');
   expect(screen.getByRole('link', { name: 'Bantu aku pilih' })).toHaveAttribute(
     'href',
@@ -72,12 +73,18 @@ test('couple: tab mengganti gelang aktif', async () => {
   expect(useBuilder.getState().active).toBe(1);
 });
 
-test('couple: Kosongkan di gelang 2 tetap menghasilkan Lanjut aktif', async () => {
+test('couple: gelang yang dikosongkan menahan Lanjut sampai diisi lagi', async () => {
   const user = userEvent.setup();
   startCouple();
   render(<EditorClient />);
   await user.click(screen.getByRole('button', { name: 'Buat pasangannya' }));
   await user.click(screen.getByRole('button', { name: 'Kosongkan' }));
+  await user.click(screen.getByRole('button', { name: 'Ya, kosongkan' }));
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toHaveAccessibleDescription('Gelangnya masih kosong. Tambah manik dulu.');
+  await user.click(screen.getByRole('tab', { name: 'Gelang 1' }));
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toHaveAccessibleDescription('Gelang satunya masih kosong.');
+  await user.click(screen.getByRole('tab', { name: 'Gelang 2' }));
+  await user.click(screen.getByRole('button', { name: 'Undo' }));
   expect(screen.getByRole('button', { name: 'Lanjut' })).toBeEnabled();
 });
 

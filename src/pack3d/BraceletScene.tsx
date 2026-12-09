@@ -10,11 +10,9 @@ import { ContactShadows, OrbitControls } from '@react-three/drei';
 import { findBead } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import { frontCenterMm } from '@/card/drape';
-import { Bead3D } from './beads3d';
+import { Bead3D, cordMaterial } from './beads3d';
 import { Studio } from './studio';
 import { hasWebGL } from './webgl';
-
-const cordMat = new THREE.MeshStandardMaterial({ color: '#f3eef0', roughness: 0.35, transparent: true, opacity: 0.85 });
 
 // Lingkar gelang = jumlah lebar manik. Bagian depan (menghadap kamera) = pusat hiasan, sama seperti di kartu.
 function Ring({ strand, catalog }: { strand: Strand; catalog: Catalog }) {
@@ -43,7 +41,7 @@ function Ring({ strand, catalog }: { strand: Strand; catalog: Catalog }) {
   return (
     <group>
       {placed.out.map(p => <Bead3D key={p.key} bead={p.bead} position={p.pos} rotation={p.rot} />)}
-      {cord && <mesh geometry={cord} material={cordMat} />}
+      {cord && <mesh geometry={cord} material={cordMaterial(catalog.cords.find(c => c.id === strand.cordId)?.swatch)} />}
     </group>
   );
 }

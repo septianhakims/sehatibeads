@@ -3,6 +3,8 @@
 @theme inline {
   --color-ink: #4a3a3e;
   --color-accent: #e39aae;
+  /* Pink tua untuk teks: kontras 5,2:1 di atas putih (accent cuma 2,1:1, khusus hiasan/garis). */
+  --color-accent-deep: #b04a6c;
   --color-stitch-light: #f7c3d3;
   --color-stitch-dark: #ee8db0;
   --color-soft: #fff9fa;

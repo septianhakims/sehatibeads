@@ -88,7 +88,7 @@ Hampir semua pembeli datang dari HP, lewat link di Instagram atau TikTok. **Desa
 - **Warna [Usulan Claude]:** teks utama cokelat tua keunguan `#4A3A3E`, aksen pink `#E39AAE`, jahitan muda `#F7C3D3`, jahitan tua `#EE8DB0`, latar lembut `#FFF9FA`.
 - **Cross-stitch [Keputusan pemilik]:** mengikuti referensi pemilik, yaitu sulur spiral, pita, dan bintang kecil dari jahitan "×" halus dalam dua tingkat pink. Digambar lewat kode di atas grid. Titik-titik disampel dari path SVG lalu dibulatkan ke grid, dan tiap titik digambar sebagai "×".
 - **Pita cross-stitch sebagai simbol brand [Keputusan pemilik, atas rekomendasi Claude]:**
-  - Di beranda, cuma ada pita di atas judul. Tidak ada ornamen lain.
+  - ~~Di beranda, cuma ada pita di atas judul. Tidak ada ornamen lain.~~ Sejak 2026-12-09, bagian atas beranda memakai logo manik pemilik (lihat 7.1).
   - Pita yang sama dipakai di logo, kartu packaging, favicon, dan layar "Desain siap".
 - **Sulur [Usulan Claude]:** dipakai cuma sebagai pemisah antar bagian di halaman bawah (misalnya antara "Koleksi" dan "Cara kerja"), tidak di layar pembuka.
 - **Animasi jahit [Usulan Claude, ditunjukkan di mockup]:** ornamen muncul jahitan demi jahitan seperti sedang dijahit. Animasi lain (manik masuk ke tali, transisi antar langkah) memakai GSAP. Animasi tidak boleh membuat HP lambat dan harus menghormati `prefers-reduced-motion`.
@@ -99,13 +99,16 @@ Hampir semua pembeli datang dari HP, lewat link di Instagram atau TikTok. **Desa
 ### 7.1 Beranda
 
 ```
-        (pita cross-stitch)
+     logo Sehati Beads (pasangan memancing)
         HANDMADE WITH LOVE
-          Sehati Beads
-        (contoh gelang melingkar)
 
-  [ Koleksi ]  [ Rakit gelangmu ]  [ Couple ]
+  [ Rakit gelangmu ]  [ Koleksi ]  [ Couple ]
 ```
+
+**[Keputusan pemilik, 2026-12-09]** Bagian atas beranda memakai logo pemilik: pasangan memancing, kerang mutiara, dan tulisan "sehati beads". Logo ini menggantikan pita cross-stitch dan judul teks "Sehati Beads". Contoh gelang di bawah judul dihapus.
+- Yang dipakai adalah versi logo dari kartu ucapan, gambar pixel hitam-pink. Latar pinknya dibuat transparan supaya menyatu dengan latar putih.
+- Versi logo manik berlatar hitam (berpendar) dicoba dulu, tapi ditolak. Di latar putih logo itu tampil sebagai kotak hitam.
+- File: `public/brand/logo.webp` (472 × 355 px), dari gambar kiriman pemilik. Kalau ada file asli yang lebih tajam, file ini tinggal diganti.
 
 **[Keputusan pemilik]** Ada tiga pintu: Koleksi, Rakit, dan Couple. Di bawahnya (di-scroll) ada contoh koleksi, cara kerja singkat, dan contoh kartu foto. Antar bagian dipisah sulur cross-stitch.
 
@@ -147,8 +150,17 @@ Sebelum masuk editor lewat pintu mana pun, customer memilih **tali** dan **lingk
 - Pola yang ditunjukkan di mockup: Selang-seling (A B A B), Blok (AAAA BBBB), Gradasi, Acak, Fokus tengah.
 - Pola **opsional**. Customer tetap bisa mengganti manik dasar satu per satu: tiap tap warna di baki mengganti satu manik (yang dipilih di gelang, atau manik pertama), lalu pilihan pindah ke manik dasar berikutnya. Panjang gelang tidak berubah.
 
+**Tali kosong dan model gelang [Keputusan pemilik, 2026-12-09].** Gelang tidak harus penuh manik. Bagian yang kosong berupa tali polos.
+- **"Tali kosong"** jadi salah satu pilihan di baki Dasar, seperti warna. Tap "Tali kosong" mengganti manik yang dipilih dengan potongan tali selebar satu manik dasar, jadi aturan panjang tetap berlaku. Di data, tali kosong adalah item lapis dasar berkategori `tali` tanpa gambar (`src/catalog/sample.ts`). Tampilannya digambar sebagai tali dengan warna tali gelang (`Cord.swatch`).
+- **Model gelang**: Penuh manik, Satu blok (sepertiga gelang, manik ngumpul di depan), Tiga titik (3 kelompok kecil berjarak sama), dan Berjarak (satu manik tiap tiga slot). Model menentukan slot mana yang manik dan mana yang tali; pola warna hanya mengisi slot manik. Kumpulan manik pertama selalu berpusat di sambungan, jadi menghadap depan kartu.
+- Model dipilih di langkah **Tali & ukuran** pada alur "Rakit dari nol" (bawaan: Penuh manik), dan bisa diganti lagi di **Isi pola** (langkah pertama). Isi pola dibuka dengan model gelang yang sedang diedit, supaya ganti warna tidak diam-diam mengisi tali kosong. Kembali dari editor ke Tali & ukuran lalu mengganti model menyusun ulang manik dasar dengan warna yang sama; hiasan tetap dan bisa di-undo.
+- Gelang yang punya tali kosong: saat ukuran diganti atau hiasan ditambah, **tali yang ditambah atau dikurangi dulu**, jadi jumlah manik tetap. Manik baru dikurangi kalau talinya sudah habis.
+- **Kosongkan** sekarang mengubah gelang jadi tali polos. Gelang yang cuma tali dianggap kosong: Lanjut dan Lihat 3D nonaktif, dengan alasan "Gelangnya masih kosong. Tambah manik dulu."
+- Gelang pasangan: tali kosong tetap di tempatnya, dua warna manik terbanyak yang bertukar. "Bantu aku pilih" tidak pernah memakai tali kosong sebagai warna.
+- **[Usulan Claude]** Pembuat gelang dianggap bisa mengunci posisi manik di tali (simpul atau crimp) untuk semua jenis tali. **[Menunggu data: konfirmasi dari pembuat gelang]** Kalau ternyata hanya bisa di tali benang, tali kosong perlu dibatasi per jenis tali.
+
 **Lapis 2: hiasan (bagian kreatif).** Contohnya ikan, huruf, hati, charm, dan manik besar. **[Menunggu data: daftar lengkap dan jumlah jenisnya]**
-- Customer menaruh hiasan di posisi mana pun. Tap hiasan, lalu tap titik di gelang. Manik dasar di sekitarnya otomatis bergeser.
+- Customer menaruh hiasan di posisi mana pun. ~~Tap hiasan, lalu tap titik di gelang.~~ **Keputusan pemilik 2026-12-09:** tap hiasan di baki langsung memasangnya di titik atas gelang, lalu customer menahan dan menyeret hiasan itu muter di lingkaran ke posisi yang diinginkan (dilepas di titik sisip terdekat). Tombol "Pindah" (tap titik di gelang) tetap ada sebagai cara tanpa menyeret. Manik dasar di sekitarnya otomatis bergeser. Deretan hiasan yang menempel di titik bawah (sambungan) digambar berpusat tepat di tengah bawah, jadi misalnya 3 hati yang diseret ke bawah tetap di tengah, tidak menumpuk ke satu sisi.
 - **Huruf:** ketik nama atau kata, dan hurufnya masuk berurutan sebagai satu kelompok yang bisa digeser.
 - Hiasan yang sudah terpasang bisa dipindah atau dihapus.
 
@@ -188,9 +200,10 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 - Pilihan: **Kartu biasa** atau **Kartu foto**.
 - **Kartu biasa [Keputusan pemilik, 2026-12-08]:** desain bawaan dari pemilik. Kartu pink dengan lubang gantung, logo sehati beads, dan tulisan "Thank you for supporting our little dream. Hope this little treasure makes you smile!". Gambar ada di `public/kartu/kartu-biasa.webp`, dipotong dari `assets/kartu/kartu-biasa-sumber.jpg`. Kartu biasa tidak bisa dikustom dan tidak punya tulisan custom.
   - Gelang dililit lewat **dua takik V** di sisi kiri dan kanan. Dari depan hanya tampil **separuh gelang**, yang melengkung ke bawah karena gravitasi.
-  - **[Keputusan pemilik, 2026-12-08]** Gelang tergantung **di bawah logo "sehati beads" dan di atas tulisan "Thank you…"**. Karena itu takik dipindah ke celah tersebut: ujungnya di y 790 dari 1297 px. **Kartu fisik harus dipotong di tinggi yang sama.** Gambar diproses ulang dengan `scripts/proses-kartu-biasa.py`. Gelang 16 cm pas di celah; gelang yang lebih panjang melengkung lebih dalam dan bisa menutupi tulisan.
-  - Lengkungnya dihitung dari setengah panjang gelang dan jarak antar-takik, memakai kurva tali menggantung (catenary). Gelang yang lebih panjang melengkung lebih dalam.
-  - Kalau setengah gelang lebih pendek dari jarak takik, tali elastis tertarik dan manik merenggang, dengan lengkung minimal 2 mm.
+  - **[Keputusan pemilik, 2026-12-08]** Gelang tergantung **di bawah logo "sehati beads" dan di atas tulisan "Thank you…"**. Karena itu takik dipindah ke celah tersebut: ujungnya di y 790 dari 1297 px. **Kartu fisik harus dipotong di tinggi yang sama.** Gambar diproses ulang dengan `scripts/proses-kartu-biasa.py`.
+  - **[Keputusan pemilik, 2026-12-09]** Di pratinjau, **semua ukuran gelang punya lengkung yang sama**: tidak ada yang menggantung terlalu dalam, tidak ada yang tertarik lurus. Titik terendahnya ada di tengah celah antara logo dan tulisan "Thank you…" (≈ 5,7 mm di bawah takik, dihitung dari gambar kartu; angkanya `KARTU_BIASA.sagMm`).
+  - Bentuk lengkungnya tetap kurva tali menggantung (catenary) dari takik ke takik dengan kedalaman tetap itu. Setengah gelang direntangkan atau dirapatkan supaya pas di busur tersebut, dan ukuran manik ikut diskalakan. Gelang pendek tampil dengan manik sedikit lebih besar, gelang panjang dengan manik sedikit lebih kecil. Manik selalu bersambung dari takik ke takik.
+  - Gelang yang punya tali kosong: talinya digambar dari takik ke takik di bawah manik, dengan warna tali gelang. Tanpa hiasan, yang menghadap depan adalah kumpulan manik dasarnya (bukan tali kosong). Model Tiga titik hanya memperlihatkan satu kelompok di depan; dua lainnya ada di sisi belakang kartu.
   - **[Usulan Claude]** Bagian yang menghadap depan dipusatkan pada hiasan (huruf dan charm, dibobot lebarnya). Nama di sambungan berarti nama di depan. Tanpa hiasan, sambungan ada di depan.
   - Couple: dua gelang di satu kartu lewat takik yang sama. Satu gelang sedikit di atas ujung V dan satu sedikit di bawah, berjarak setengah manik dasar terbesar.
   - **[Menunggu data]** Lebar kartu asli. Sementara dipakai 9 cm; angkanya ada di `KARTU_BIASA.widthMm` (`src/card/config.ts`). File desain asli beresolusi tinggi dibutuhkan untuk cetak.

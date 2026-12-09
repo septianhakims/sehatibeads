@@ -1,4 +1,4 @@
-import { findBead, makeUid } from '@/catalog';
+import { findBead, isTali, makeUid, taliBead } from '@/catalog';
 import type { Catalog, Strand, StrandItem } from '@/catalog';
 import { targetLengthMm } from './length';
 import { resizeBase } from './resize';
@@ -12,6 +12,66 @@ export const PATTERNS: { id: PatternId; label: string; hint: string }[] = [
   { id: 'acak', label: 'Acak', hint: 'campur random' },
   { id: 'tengah', label: 'Fokus tengah', hint: 'warna A, aksen B di tengah' },
 ];
+
+// Model gelang = di mana manik dan di mana tali kosong. [Keputusan pemilik 2026-12-09]
+export type ModelId = 'penuh' | 'blok' | 'titik' | 'jarak';
+
+export const MODELS: { id: ModelId; label: string; hint: string }[] = [
+  { id: 'penuh', label: 'Penuh manik', hint: 'manik dari ujung ke ujung' },
+  { id: 'blok', label: 'Satu blok', hint: 'manik ngumpul di depan' },
+  { id: 'titik', label: 'Tiga titik', hint: '3 kelompok kecil' },
+  { id: 'jarak', label: 'Berjarak', hint: 'manik, tali, manik' },
+];
+
+const TITIK_HALF = 2; // setengah lebar satu kelompok "Tiga titik", dalam slot (4 manik)
+
+// Jarak melingkar antara posisi p dan q pada gelang berisi `count` slot.
+function ringDistance(p: number, q: number, count: number): number {
+  const d = Math.abs(p - q) % count;
+  return Math.min(d, count - d);
+}
+
+// true = slot berisi manik, false = tali kosong. Slot 0 dan slot terakhir mengapit sambungan,
+// jadi blok dan titik pertama berpusat di sambungan (depan kartu, bawah cincin editor).
+export function modelMask(model: ModelId, count: number): boolean[] {
+  const mid = (i: number) => i + 0.5;
+  switch (model) {
+    case 'penuh':
+      return Array(count).fill(true);
+    case 'blok': {
+      const half = Math.max(1, Math.round(count / 3)) / 2;
+      return Array.from({ length: count }, (_, i) => ringDistance(mid(i), 0, count) < half);
+    }
+    case 'titik': {
+      const centers = [0, count / 3, (2 * count) / 3];
+      return Array.from({ length: count }, (_, i) => centers.some(c => ringDistance(mid(i), c, count) < TITIK_HALF));
+    }
+    case 'jarak': {
+      const beads = Math.max(1, Math.round(count / 3));
+      const at = new Set(Array.from({ length: beads }, (_, j) => Math.round((j * count) / beads)));
+      return Array.from({ length: count }, (_, i) => at.has(i));
+    }
+  }
+}
+
+// Tebak model gelang dari susunannya: banyaknya kumpulan manik (melingkar) di antara tali kosong.
+// Tahan terhadap ganti ukuran, karena yang ditambah atau dikurangi cuma tali.
+export function guessModel(strand: Strand, catalog: Catalog): ModelId {
+  const seq = strand.items.map(it => findBead(catalog, it.beadId)).filter(b => b.layer === 'dasar').map(b => !isTali(b));
+  if (seq.every(Boolean) || !seq.some(Boolean)) return 'penuh';
+  const runs = seq.filter((bead, i) => bead && !seq[(i - 1 + seq.length) % seq.length]).length;
+  return runs <= 2 ? 'blok' : runs === 3 ? 'titik' : 'jarak';
+}
+
+// Warna manik dasar yang dipakai gelang, urut kemunculan pertama, maksimal 4 (tanpa tali kosong).
+export function baseColors(strand: Strand, catalog: Catalog): string[] {
+  const ids: string[] = [];
+  for (const it of strand.items) {
+    const b = findBead(catalog, it.beadId);
+    if (b.layer === 'dasar' && !isTali(b) && !ids.includes(b.id)) ids.push(b.id);
+  }
+  return ids.slice(0, 4);
+}
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -59,7 +119,11 @@ export function fillPattern(beadIds: string[], pattern: PatternId, count: number
 }
 
 // Ganti semua manik dasar dengan pola; hiasan tetap pada posisi relatifnya, lalu sesuaikan panjang.
-export function buildBase(strand: Strand, beadIds: string[], pattern: PatternId, catalog: Catalog, seed?: number): Strand {
+// `model` menentukan slot mana yang manik dan mana yang tali kosong; pola warna hanya mengisi slot manik.
+// Katalog tanpa tali kosong: semua model jadi penuh.
+export function buildBase(
+  strand: Strand, beadIds: string[], pattern: PatternId, catalog: Catalog, seed?: number, model: ModelId = 'penuh',
+): Strand {
   const usable = beadIds.filter(id => findBead(catalog, id).available).slice(0, 4);
   if (usable.length === 0) return strand;
 
@@ -70,7 +134,11 @@ export function buildBase(strand: Strand, beadIds: string[], pattern: PatternId,
   const hiasanMm = hiasan.reduce((sum, h) => sum + findBead(catalog, h.item.beadId).widthMm, 0);
   const avgMm = usable.reduce((sum, id) => sum + findBead(catalog, id).widthMm, 0) / usable.length;
   const count = Math.max(0, Math.round((targetLengthMm(strand, catalog) - hiasanMm) / avgMm));
-  const baseIds = fillPattern(usable, pattern, count, seed);
+  const tali = model === 'penuh' ? undefined : taliBead(catalog);
+  const mask = modelMask(tali ? model : 'penuh', count);
+  const colored = fillPattern(usable, pattern, mask.filter(Boolean).length, seed);
+  let c = 0;
+  const baseIds = mask.map(isBead => (isBead || !tali ? colored[c++] : tali.id));
 
   const newLen = baseIds.length + hiasan.length;
   const slots = new Map<number, StrandItem>();

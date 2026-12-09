@@ -96,6 +96,24 @@ describe('reducer', () => {
     expect(s.strands[0].items.length).toBeGreaterThan(0);
   });
 
+  test('clear: gelang jadi tali polos, panjang tetap pas', () => {
+    const s = reduce(start(), { type: 'clear' }, cat);
+    expect(s.strands[0].items.every(it => it.beadId === 'tali')).toBe(true);
+    expect(lengthStatus(s.strands[0], cat).state).toBe('pas');
+  });
+
+  test('applyPattern dengan model memakai tali di bagian kosong', () => {
+    const s = reduce(start(), { type: 'applyPattern', beadIds: ['pink', 'lilac'], pattern: 'seling', model: 'blok' }, cat);
+    expect(s.strands[0].items.some(it => it.beadId === 'tali')).toBe(true);
+    expect(lengthStatus(s.strands[0], cat).state).toBe('pas');
+  });
+
+  test('tapBase tali mengganti manik di posisi itu dengan tali', () => {
+    const s = reduce(start(), { type: 'tapBase', beadId: 'tali', atIndex: 3 }, cat);
+    expect(s.strands[0].items[3].beadId).toBe('tali');
+    expect(lengthStatus(s.strands[0], cat).state).toBe('pas');
+  });
+
   test('makePartner mengisi gelang kedua di mode couple', () => {
     const c = reduce(initialState, { type: 'start', mode: 'couple', strand: start().strands[0], source: { kind: 'nol' } }, cat);
     const s = reduce(c, { type: 'makePartner' }, cat);

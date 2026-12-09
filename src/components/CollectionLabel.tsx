@@ -1,6 +1,6 @@
 // Label tetap untuk semua produk koleksi.
 export default function CollectionLabel() {
-  return <span className="text-xs font-semibold tracking-wide text-accent">Special made by Sehati Beads</span>;
+  return <span className="text-xs font-semibold tracking-wide text-accent-deep">Special made by Sehati Beads</span>;
 }
 
 export function CoupleChip() {

@@ -1,5 +1,5 @@
 import Shell from '@/components/Shell';
-import DoorButton from '@/components/DoorButton';
+import StartChoices from '@/components/StartChoices';
 
 export default function CouplePage() {
   return (
@@ -9,11 +9,13 @@ export default function CouplePage() {
         <p className="text-center text-ink/80">
           Rakit satu gelang, lalu buat pasangannya dengan warna yang ditukar. Keduanya dikirim dalam satu kartu.
         </p>
-        <div className="flex flex-col gap-3">
-          <DoorButton href="/rakit/inspirasi?mode=couple" variant="primary">Mulai dari inspirasi</DoorButton>
-          <DoorButton href={`/rakit/tali?next=${encodeURIComponent('/rakit/bantu?mode=couple')}`} variant="outline">Bantu aku pilih</DoorButton>
-          <DoorButton href="/rakit/tali?next=/rakit/editor&from=nol&mode=couple" variant="outline">Rakit dari nol</DoorButton>
-        </div>
+        <StartChoices
+          hrefs={{
+            inspirasi: '/rakit/inspirasi?mode=couple',
+            bantu: `/rakit/tali?next=${encodeURIComponent('/rakit/bantu?mode=couple')}`,
+            nol: '/rakit/tali?next=/rakit/editor&from=nol&mode=couple',
+          }}
+        />
       </section>
     </Shell>
   );

@@ -193,6 +193,19 @@ test('kartu biasa: desain bawaan, couple dua gelang menggantung di takik, tanpa 
   expect(screen.queryByRole('group', { name: 'Pratinjau gelang' })).not.toBeInTheDocument();
 });
 
+test('kartu biasa: gelang bertali menggambar talinya, tanpa gambar untuk tali kosong', () => {
+  const bertali = { ...strand, items: strand.items.map((it, i) => (i % 3 === 1 ? { ...it, beadId: 'tali' } : it)) };
+  render(<CardPreview strands={[bertali]} card={{ kind: 'biasa' }} />);
+  const [d] = screen.getAllByTestId('draped-strand');
+  expect(d.querySelector('[data-testid="tali-kartu"]')).toBeInTheDocument();
+  expect([...d.querySelectorAll('img')].every(b => b.getAttribute('src') !== '')).toBe(true);
+});
+
+test('kartu biasa: gelang penuh manik tidak menggambar tali terpisah', () => {
+  render(<CardPreview strands={[strand]} card={{ kind: 'biasa' }} />);
+  expect(screen.queryByTestId('tali-kartu')).not.toBeInTheDocument();
+});
+
 test('strand kosong mengarahkan ke /rakit', () => {
   render(<KartuClient />);
   expect(replace).toHaveBeenCalledWith('/rakit');

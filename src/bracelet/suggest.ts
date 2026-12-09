@@ -1,3 +1,4 @@
+import { colorBeads } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import { buildBase } from './pattern';
 import type { PatternId } from './pattern';
@@ -31,7 +32,7 @@ const PLANS: Record<Vibe, Plan[]> = {
 };
 
 export function suggestDesigns(input: SuggestInput, catalog: Catalog): Strand[] {
-  const dasar = catalog.beads.filter(b => b.layer === 'dasar' && b.available);
+  const dasar = colorBeads(catalog).filter(b => b.available);
   const fav = dasar.some(b => b.id === input.favoriteBeadId) ? input.favoriteBeadId : dasar[0]?.id;
   if (!fav) return [];
   const lists = {

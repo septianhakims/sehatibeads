@@ -1,11 +1,12 @@
-import { findBead, makeUid } from '@/catalog';
+import { findBead, isTali, makeUid } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 
-// Gelang pasangan: dua warna dasar terbanyak saling bertukar, hiasan dan huruf tetap.
+// Gelang pasangan: dua warna dasar terbanyak saling bertukar, hiasan, huruf, dan tali kosong tetap.
 export function makePartner(strand: Strand, catalog: Catalog): Strand {
   const counts = new Map<string, number>(); // Map menjaga urutan kemunculan pertama
   for (const it of strand.items) {
-    if (findBead(catalog, it.beadId).layer === 'dasar') counts.set(it.beadId, (counts.get(it.beadId) ?? 0) + 1);
+    const b = findBead(catalog, it.beadId);
+    if (b.layer === 'dasar' && !isTali(b)) counts.set(it.beadId, (counts.get(it.beadId) ?? 0) + 1);
   }
   // sort stabil: seri dipecah urutan kemunculan pertama
   const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);

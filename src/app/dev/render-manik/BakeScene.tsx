@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrthographicCamera } from '@react-three/drei';
-import { getCatalog } from '@/catalog';
+import { getCatalog, isTali } from '@/catalog';
 import type { Bead } from '@/catalog';
 import { Bead3D } from '@/pack3d/beads3d';
 import { Studio } from '@/pack3d/studio';
@@ -46,7 +46,8 @@ function Capture({ beads, rows }: { beads: Bead[]; rows: number }) {
 }
 
 export default function BakeScene() {
-  const beads = getCatalog().beads;
+  // Tali kosong tidak punya gambar (digambar sebagai tali), jadi tidak dirender.
+  const beads = getCatalog().beads.filter(b => !isTali(b));
   const rows = Math.ceil(beads.length / COLS);
   return (
     <div style={{ width: COLS * PX, height: rows * PX }}>

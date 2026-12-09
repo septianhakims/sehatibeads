@@ -147,12 +147,23 @@ function shapeMaterial(tone: string): THREE.Material {
   return m;
 }
 
+// Bahan tabung tali, warnanya ikut tali gelang (penting untuk gelang yang punya tali kosong).
+const cordMatCache = new Map<string, THREE.Material>();
+export function cordMaterial(color = '#f3eef0'): THREE.Material {
+  const hit = cordMatCache.get(color);
+  if (hit) return hit;
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.35, transparent: true, opacity: 0.85 });
+  cordMatCache.set(color, m);
+  return m;
+}
+
 // Satu manik. Sumbu lokal: x = arah tali (tangen), z = menghadap keluar/penonton, y = atas.
 export function Bead3D({ bead, finish = 'mutiara', position, rotation }: {
   bead: Bead; finish?: Finish; position: [number, number, number]; rotation: [number, number, number];
 }) {
   const w = bead.widthMm;
   const node = useMemo(() => {
+    if (bead.category === 'tali') return null; // tali kosong: cukup tabung tali yang lewat di situ
     if (bead.letter) {
       return (
         <mesh castShadow receiveShadow material={letterMaterials(bead.letter)}>

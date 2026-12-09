@@ -60,7 +60,7 @@ export default function KemasClient() {
   if (!ready || direct) return null;
 
   return (
-    <Shell>
+    <Shell nav={false}>
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 text-center">
         {seen ? (
           <StitchArt kind="bow" width={140} animate />

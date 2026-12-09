@@ -20,15 +20,22 @@ export const CARD_LAYOUT = {
 // diukur dari gambar itu. [Keputusan pemilik, 2026-12-08] Takik dipindah ke celah antara logo dan tulisan (y 790),
 // jadi gelang tergantung di bawah "sehati beads" dan di atas "Thank you…"; kartu fisik dipotong di tinggi yang sama.
 // [Menunggu data] lebar kartu asli; sementara 90 mm.
+// Celah antara logo (bawah "—beads—") dan baris "Thank you…", diukur dari gambar sumber (tinggi 1297 px).
+const GAP_TOP_Y = 783 / 1297;
+const GAP_BOTTOM_Y = 969 / 1297;
+const NOTCH_Y = 790 / 1297;
+const KARTU_BIASA_WIDTH_MM = 90;
 export const KARTU_BIASA = {
   image: '/kartu/kartu-biasa.webp',
-  widthMm: 90,
+  widthMm: KARTU_BIASA_WIDTH_MM,
   aspect: 1297 / 1351,                          // tinggi / lebar
-  notchLeft: { x: 51 / 1351, y: 790 / 1297 },   // ujung takik, relatif terhadap lebar / tinggi kartu
-  notchRight: { x: 1299 / 1351, y: 790 / 1297 },
+  notchLeft: { x: 51 / 1351, y: NOTCH_Y },       // ujung takik, relatif terhadap lebar / tinggi kartu
+  notchRight: { x: 1299 / 1351, y: NOTCH_Y },
   holeY: 122 / 1297,                            // pusat lubang gantung, relatif terhadap tinggi kartu
   notchSlope: 49 / 135,                         // sisi V takik: geser keluar per geser vertikal
-  minSagMm: 2,                                  // lendut minimal saat tali elastis tertarik
+  // [Keputusan pemilik 2026-12-09] Lendut tetap untuk semua ukuran: titik terbawah gelang (tempat hiasan
+  // depan) tepat di tengah celah logo–tulisan, ≈ 5,7 mm di bawah takik.
+  sagMm: ((GAP_TOP_Y + GAP_BOTTOM_Y) / 2 - NOTCH_Y) * KARTU_BIASA_WIDTH_MM * (1297 / 1351),
   previewWidthPx: 330,
 } as const;
 

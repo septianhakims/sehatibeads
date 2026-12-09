@@ -9,7 +9,9 @@ export function validateCatalog(c: Catalog): string[] {
     beadIds.add(b.id);
     if (!(b.widthMm > 0)) errors.push(`lebar manik tidak valid: ${b.id}`);
     if (b.category === 'huruf' && !/^[A-Z]$/.test(b.letter ?? '')) errors.push(`huruf tidak valid: ${b.id}`);
-    if (b.category !== 'manik' && b.layer !== 'hiasan') errors.push(`layer tidak sesuai kategori: ${b.id}`);
+    // manik: dasar atau hiasan; tali kosong: selalu dasar; huruf, charm, bentuk: selalu hiasan.
+    const layerOk = b.category === 'manik' || (b.category === 'tali' ? b.layer === 'dasar' : b.layer === 'hiasan');
+    if (!layerOk) errors.push(`layer tidak sesuai kategori: ${b.id}`);
   }
   const cordIds = new Set<string>();
   for (const k of c.cords) {

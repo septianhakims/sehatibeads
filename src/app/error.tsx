@@ -13,7 +13,7 @@ export default function ErrorPage({ reset }: { error: unknown; reset: () => void
     reset();
   }
   return (
-    <Shell>
+    <Shell nav={false}>
       <div className="flex flex-col items-center gap-5 pb-8 pt-10 text-center">
         <h1 className="font-serif text-4xl font-semibold text-ink">Ada yang salah. Mulai lagi?</h1>
         <Link

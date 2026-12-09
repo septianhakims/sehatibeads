@@ -11,7 +11,7 @@ import type { Catalog, Strand } from '@/catalog';
 import { KARTU_BIASA as K } from '@/card/config';
 import { coupleOffsets, drapeFront, frontCenterMm } from '@/card/drape';
 import type { DrapedBead } from '@/card/drape';
-import { Bead3D } from './beads3d';
+import { Bead3D, cordMaterial } from './beads3d';
 
 export const CARD_W = K.widthMm;
 export const CARD_H = K.widthMm * K.aspect;
@@ -23,10 +23,10 @@ const CHORD = NOTCH_RX - NOTCH_LX;
 
 export type SwingRef = React.RefObject<THREE.Group | null>;
 
-const cordMat = new THREE.MeshStandardMaterial({ color: '#f3eef0', roughness: 0.35, transparent: true, opacity: 0.85 });
-
 // Separuh gelang (depan atau belakang) dalam koordinat takik: x dari pusat kartu, y ke atas dari ujung takik, z keluar kartu.
-function Half({ beads, catalog, x0, x1, y0 }: { beads: DrapedBead[]; catalog: Catalog; x0: number; x1: number; y0: number }) {
+function Half({ beads, catalog, x0, x1, y0, cordColor }: {
+  beads: DrapedBead[]; catalog: Catalog; x0: number; x1: number; y0: number; cordColor?: string;
+}) {
   const parts = useMemo(() => beads.map(b => {
     const bead = findBead(catalog, b.beadId);
     const r = bead.letter ? bead.widthMm * 0.46 : bead.widthMm / 2;
@@ -39,7 +39,7 @@ function Half({ beads, catalog, x0, x1, y0 }: { beads: DrapedBead[]; catalog: Ca
   return (
     <group>
       {parts.map(p => <Bead3D key={p.key} bead={p.bead} position={p.pos} rotation={p.rot} />)}
-      <mesh geometry={cord} material={cordMat} />
+      <mesh geometry={cord} material={cordMaterial(cordColor)} />
     </group>
   );
 }
@@ -74,9 +74,10 @@ export function CardBody({ strands, catalog, frontSwing, backSwing }: {
       const chord = CHORD + 2 * dx;
       return {
         x0: NOTCH_LX - dx, x1: NOTCH_RX + dx, y0: -dy,
-        front: drapeFront(strand, catalog, chord, K.minSagMm).beads,
+        cordColor: catalog.cords.find(c => c.id === strand.cordId)?.swatch,
+        front: drapeFront(strand, catalog, chord, K.sagMm).beads,
         // Separuh belakang = sisi seberang dari bagian depan.
-        back: drapeFront(strand, catalog, chord, K.minSagMm, frontCenterMm(strand, catalog) + total / 2).beads,
+        back: drapeFront(strand, catalog, chord, K.sagMm, frontCenterMm(strand, catalog) + total / 2).beads,
       };
     });
   }, [strands, catalog]);
@@ -94,13 +95,13 @@ export function CardBody({ strands, catalog, frontSwing, backSwing }: {
       </mesh>
       <group position={[0, NOTCH_Y, CARD_T / 2]}>
         <group ref={frontSwing}>
-          {halves.map((h, i) => <Half key={i} beads={h.front} catalog={catalog} x0={h.x0} x1={h.x1} y0={h.y0} />)}
+          {halves.map((h, i) => <Half key={i} beads={h.front} catalog={catalog} x0={h.x0} x1={h.x1} y0={h.y0} cordColor={h.cordColor} />)}
         </group>
       </group>
       {/* belakang: grup diputar 180°, jadi kiri-kanan tertukar (takik hampir simetris) */}
       <group position={[0, NOTCH_Y, -CARD_T / 2]} rotation-y={Math.PI}>
         <group ref={backSwing}>
-          {halves.map((h, i) => <Half key={i} beads={h.back} catalog={catalog} x0={-h.x1} x1={-h.x0} y0={h.y0} />)}
+          {halves.map((h, i) => <Half key={i} beads={h.back} catalog={catalog} x0={-h.x1} x1={-h.x0} y0={h.y0} cordColor={h.cordColor} />)}
         </group>
       </group>
     </group>

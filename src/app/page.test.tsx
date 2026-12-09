@@ -3,9 +3,10 @@ import Home from './page';
 import CollectionCard from '@/components/CollectionCard';
 import { getCatalog } from '@/catalog';
 
-test('beranda menampilkan nama brand', () => {
+test('beranda menampilkan logo brand sebagai judul halaman', () => {
   render(<Home />);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sehati Beads');
+  const h1 = screen.getByRole('heading', { level: 1, name: 'Sehati Beads' });
+  expect(h1.querySelector('img')).toHaveAttribute('src', '/brand/logo.webp');
 });
 test('tiga pintu dengan tujuan benar', () => {
   render(<Home />);
@@ -34,9 +35,9 @@ test('nama tautan kartu koleksi = label, nama, harga (gelang dekoratif)', () => 
   render(<CollectionCard design={peony} catalog={catalog} />);
   expect(screen.getByRole('link')).toHaveAccessibleName(`Special made by Sehati Beads ${peony.name} harga dikonfirmasi admin`);
 });
-test('gelang di beranda dekoratif: tidak ada gambar manik yang dibacakan', () => {
+test('gelang di beranda dekoratif: satu-satunya gambar yang dibacakan adalah logo', () => {
   render(<Home />);
-  expect(screen.queryAllByRole('img')).toHaveLength(0);
+  expect(screen.getAllByRole('img')).toEqual([screen.getByRole('img', { name: 'Sehati Beads' })]);
   expect(screen.queryByRole('group', { name: 'Pratinjau gelang' })).not.toBeInTheDocument();
 });
 describe('CollectionCard harga', () => {
@@ -50,4 +51,9 @@ describe('CollectionCard harga', () => {
     render(<CollectionCard design={{ ...base, priceIdr: 85000 }} catalog={catalog} />);
     expect(screen.getByText('Rp 85.000')).toBeInTheDocument();
   });
+});
+
+test('beranda tanpa header tombol Kembali', () => {
+  render(<Home />);
+  expect(screen.queryByRole('button', { name: 'Kembali' })).not.toBeInTheDocument();
 });

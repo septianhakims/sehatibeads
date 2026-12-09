@@ -1,10 +1,10 @@
-import { findBead, makeUid } from '@/catalog';
+import { findBead, makeUid, taliBead } from '@/catalog';
 import type { Catalog, Strand } from '@/catalog';
 import { ERROR_TEXT, insertWord, insertWordCentered, moveItem, placeHiasan, removeItem } from '@/bracelet/hiasan';
 import type { EditResult } from '@/bracelet/hiasan';
 import { makePartner } from '@/bracelet/partner';
 import { buildBase } from '@/bracelet/pattern';
-import type { PatternId } from '@/bracelet/pattern';
+import type { ModelId, PatternId } from '@/bracelet/pattern';
 import { firstAvailableBase, resizeBase } from '@/bracelet/resize';
 
 export type Mode = 'single' | 'couple';
@@ -18,7 +18,7 @@ export interface BuilderState {
 export type Action =
   | { type: 'start'; mode: Mode; strand: Strand; partner?: Strand; source: BuilderState['source'] }
   | { type: 'setCord'; cordId: string } | { type: 'setWrist'; wristCm: number }
-  | { type: 'applyPattern'; beadIds: string[]; pattern: PatternId; seed?: number }
+  | { type: 'applyPattern'; beadIds: string[]; pattern: PatternId; seed?: number; model?: ModelId }
   | { type: 'tapBase'; beadId: string; atIndex?: number }
   | { type: 'placeHiasan'; beadId: string; atIndex: number }
   | { type: 'insertWord'; text: string; atIndex: number }        // atIndex -1 = terpusat (insertWordCentered)
@@ -85,7 +85,7 @@ export function reduce(state: BuilderState, action: Action, catalog: Catalog): B
       if (action.wristCm === strand.wristCm) return state;
       return withActive(state, resizeBase({ ...strand, wristCm: action.wristCm }, catalog));
     case 'applyPattern': {
-      const next = buildBase(strand, action.beadIds, action.pattern, catalog, action.seed);
+      const next = buildBase(strand, action.beadIds, action.pattern, catalog, action.seed, action.model);
       if (next === strand) return { ...state, message: ERROR_TEXT.habis };
       return withActive(state, next);
     }
@@ -119,7 +119,8 @@ export function reduce(state: BuilderState, action: Action, catalog: Catalog): B
       return next === strand ? state : withActive(state, next);
     }
     case 'clear': {
-      const base = firstAvailableBase(catalog);
+      // Kosong = tali polos (keputusan pemilik 2026-12-09). Katalog tanpa tali kosong: polos satu warna.
+      const base = taliBead(catalog) ?? firstAvailableBase(catalog);
       if (!base) return state;
       return withActive(state, buildBase({ ...strand, items: [] }, [base.id], 'seling', catalog));
     }

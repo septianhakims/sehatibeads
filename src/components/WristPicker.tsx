@@ -99,7 +99,7 @@ export default function WristPicker({ value, onChange, catalog = getCatalog() }:
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="min-h-11 self-start text-sm text-accent underline"
+          className="min-h-11 self-start text-sm text-accent-deep underline"
         >
           cara ukur pakai benang
         </button>

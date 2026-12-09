@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
@@ -29,11 +29,19 @@ beforeEach(() => {
 
 test('/rakit: inspirasi adalah tombol utama', () => {
   render(<RakitPage />);
-  const links = screen.getAllByRole('link');
+  const links = within(screen.getByRole('main')).getAllByRole('link');
+  expect(links).toHaveLength(3);
   expect(links[0]).toHaveAccessibleName('Mulai dari inspirasi');
   expect(links[0]).toHaveAttribute('href', '/rakit/inspirasi');
   expect(screen.getByRole('link', { name: 'Bantu aku pilih' })).toHaveAttribute('href', '/rakit/tali?next=/rakit/bantu');
   expect(screen.getByRole('link', { name: 'Rakit dari nol' })).toHaveAttribute('href', '/rakit/tali?next=/rakit/editor&from=nol');
+});
+
+test('/rakit: tiap pilihan menjelaskan bedanya', () => {
+  render(<RakitPage />);
+  expect(screen.getByRole('link', { name: 'Mulai dari inspirasi' })).toHaveAccessibleDescription('Pilih desain jadi, lalu ubah warna atau tambah hiasan.');
+  expect(screen.getByRole('link', { name: 'Bantu aku pilih' })).toHaveAccessibleDescription('Pilih gaya, warna favorit, dan nama. Usulan desainnya langsung muncul.');
+  expect(screen.getByRole('link', { name: 'Rakit dari nol' })).toHaveAccessibleDescription('Mulai dari gelang polos, atur manik dan hiasan sendiri.');
 });
 
 test('/rakit/tali: Lanjut nonaktif sampai tali dan ukuran dipilih', async () => {
@@ -45,6 +53,17 @@ test('/rakit/tali: Lanjut nonaktif sampai tali dan ukuran dipilih', async () => 
   expect(lanjut).toBeDisabled();
   await user.click(screen.getByRole('button', { name: '16 cm' }));
   expect(lanjut).toBeEnabled();
+});
+
+test('/rakit/tali: Lanjut nonaktif menyebut apa yang belum dipilih', async () => {
+  const user = userEvent.setup();
+  render(<TaliClient />);
+  const lanjut = screen.getByRole('button', { name: 'Lanjut' });
+  expect(lanjut).toHaveAccessibleDescription('Pilih tali dan ukuran pergelangan dulu.');
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  expect(lanjut).toHaveAccessibleDescription('Pilih ukuran pergelangan dulu.');
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  expect(lanjut).not.toHaveAccessibleDescription();
 });
 
 test('/rakit/tali: tali habis tidak bisa dipilih', async () => {
@@ -82,6 +101,50 @@ test('/rakit/tali: from=nol memulai gelang dan menuju editor dengan pilihan', as
   expect(s.strands[0].cordId).toBe('senar');
   expect(s.strands[0].items.length).toBeGreaterThan(0);
   expect(push).toHaveBeenCalledWith('/rakit/editor?cord=senar&wrist=16');
+});
+
+test('/rakit/tali: from=nol bisa memilih model gelang, bawaannya penuh manik', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=nol');
+  render(<TaliClient />);
+  const models = within(screen.getByRole('group', { name: 'Model gelang' }));
+  expect(models.getByRole('button', { name: /Penuh manik/ })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(models.getByRole('button', { name: /Satu blok/ }));
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  const strand = useBuilder.getState().strands[0];
+  expect(strand.items.some(i => i.beadId === 'tali')).toBe(true);
+  expect(strand.items.some(i => i.beadId !== 'tali')).toBe(true);
+  expect(lengthStatus(strand, getCatalog()).state).toBe('pas');
+});
+
+test('/rakit/tali: model gelang cuma ada di Rakit dari nol', () => {
+  params = new URLSearchParams('next=/rakit/bantu');
+  render(<TaliClient />);
+  expect(screen.queryByRole('group', { name: 'Model gelang' })).not.toBeInTheDocument();
+});
+
+test('/rakit/tali: kembali dari editor lalu ganti model, hiasan tetap ada', async () => {
+  const user = userEvent.setup();
+  params = new URLSearchParams('next=/rakit/editor&from=nol');
+  const first = render(<TaliClient />);
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  act(() => useBuilder.getState().dispatch({ type: 'placeHiasan', beadId: 'ikan', atIndex: 3 }));
+  first.unmount();
+  render(<TaliClient />);
+  const models = within(screen.getByRole('group', { name: 'Model gelang' }));
+  expect(models.getByRole('button', { name: /Penuh manik/ })).toHaveAttribute('aria-pressed', 'true');
+  await user.click(models.getByRole('button', { name: /Tiga titik/ }));
+  await user.click(screen.getByRole('button', { name: /Tali senar elastis/ }));
+  await user.click(screen.getByRole('button', { name: '16 cm' }));
+  await user.click(screen.getByRole('button', { name: 'Lanjut' }));
+  const strand = useBuilder.getState().strands[0];
+  expect(strand.items.some(i => i.beadId === 'tali')).toBe(true);
+  expect(strand.items.some(i => i.beadId === 'ikan')).toBe(true);
+  expect(lengthStatus(strand, getCatalog()).state).toBe('pas');
 });
 
 test('/rakit/tali: next dengan query memakai &, dan next asing ditolak', async () => {
@@ -326,17 +389,19 @@ test('/rakit/inspirasi: judul dan satu kartu per desain dengan tautan ke tali', 
   render(<InspirasiClient />);
   expect(screen.getByRole('heading', { level: 1, name: 'Pilih inspirasimu' })).toBeInTheDocument();
   const catalog = getCatalog();
-  const links = screen.getAllByRole('link', { name: 'Pakai desain ini' });
+  const links = screen.getAllByRole('link', { name: /Pakai desain ini/ });
   expect(links.map(a => a.getAttribute('href'))).toEqual(
     catalog.inspirations.map(i => `/rakit/tali?next=/rakit/editor&from=inspirasi&slug=${i.slug}`),
   );
   for (const i of catalog.inspirations) expect(screen.getByRole('heading', { level: 2, name: i.name })).toBeInTheDocument();
+  // seluruh kartu bisa ditap: nama desain ada di dalam tautannya
+  expect(within(links[0]).getByRole('heading', { level: 2, name: catalog.inspirations[0].name })).toBeInTheDocument();
 });
 
 test('/rakit/inspirasi: mode=couple terbawa ke tautan tali', () => {
   params = new URLSearchParams('mode=couple');
   render(<InspirasiClient />);
-  expect(screen.getAllByRole('link', { name: 'Pakai desain ini' })[0]).toHaveAttribute(
+  expect(screen.getAllByRole('link', { name: /Pakai desain ini/ })[0]).toHaveAttribute(
     'href',
     '/rakit/tali?next=/rakit/editor&from=inspirasi&slug=manis&mode=couple',
   );

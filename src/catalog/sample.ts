@@ -18,6 +18,12 @@ const baseBeads: Bead[] = ([
   id, name, layer: 'dasar', category: 'manik', widthMm: 3, image: img(id), tone, mood, priceIdr: null, available,
 }));
 
+// Potongan tali kosong selebar satu manik dasar. Tidak punya gambar: tampilannya mengikuti warna tali gelang.
+// [Keputusan pemilik 2026-12-09] Gelang boleh tidak penuh manik; bagian kosongnya tali polos.
+const taliKosong: Bead = {
+  id: 'tali', name: 'Tali kosong', layer: 'dasar', category: 'tali', widthMm: 3, image: '', tone: '#EDEDED', mood: 'netral', priceIdr: null, available: true,
+};
+
 // CONTOH — ganti dengan data asli
 const letterBeads: Bead[] = Array.from({ length: 26 }, (_, i) => {
   const letter = String.fromCharCode(65 + i);
@@ -119,7 +125,7 @@ const inspirations: InspirationDesign[] = [
 
 // CONTOH — ganti dengan data asli
 export const sampleCatalog: Catalog = {
-  beads: [...baseBeads, ...letterBeads, ...ornamentBeads],
+  beads: [...baseBeads, taliKosong, ...letterBeads, ...ornamentBeads],
   cords: [
     { id: 'senar', name: 'Tali senar elastis', note: 'Lentur, mudah dipakai dan dilepas', allowanceMm: 10, toleranceMm: 3, swatch: '#EDEDED', available: true },
     { id: 'benang', name: 'Tali benang', note: 'Lembut, pas untuk gelang tipis', allowanceMm: 20, toleranceMm: 3, swatch: '#F7C3D3', available: true },

@@ -36,6 +36,10 @@ test('menolak layer dasar untuk kategori selain manik', () => {
   const c = structuredClone(sampleCatalog); const h = c.beads.find(b => b.category === 'charm')!; h.layer = 'dasar';
   expect(validateCatalog(c)).toContain(`layer tidak sesuai kategori: ${h.id}`);
 });
+test('menolak tali kosong di lapis hiasan', () => {
+  const c = structuredClone(sampleCatalog); const t = c.beads.find(b => b.category === 'tali')!; t.layer = 'hiasan';
+  expect(validateCatalog(c)).toContain(`layer tidak sesuai kategori: ${t.id}`);
+});
 test('total lebar tiap koleksi pas untuk 16 cm (167-173 mm)', () => {
   for (const col of sampleCatalog.collections) {
     const total = col.strand.items.reduce((s, it) => s + findBead(sampleCatalog, it.beadId).widthMm, 0);
@@ -143,7 +147,8 @@ describe('koleksi foto, couple, inspirasi', () => {
 });
 
 test('setiap manik memakai gambar render 3D yang ada di public/beads/3d (scripts/render-manik-3d.mjs)', () => {
-  for (const b of sampleCatalog.beads) {
+  // Tali kosong tidak punya gambar: digambar sebagai tali dengan warna tali gelang.
+  for (const b of sampleCatalog.beads.filter(x => x.category !== 'tali')) {
     expect(b.image, b.id).toBe(`/beads/3d/${b.id}.webp`);
     expect(existsSync(join(process.cwd(), 'public', b.image)), `${b.image} belum dirender`).toBe(true);
   }

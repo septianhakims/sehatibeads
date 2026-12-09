@@ -1,7 +1,8 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
+import { layoutRing } from '@/bracelet/layout';
 import { initialState } from '@/builder/reducer';
 import { useBuilder } from '@/builder/store';
 import CollectionCard from '@/components/CollectionCard';
@@ -94,7 +95,6 @@ test('Undo mengembalikan gelang', async () => {
   await applyPink(user);
   await gotoHiasan(user, 'Bentuk');
   await user.click(screen.getByRole('button', { name: 'Ikan' }));
-  await user.click(screen.getByRole('button', { name: 'Sisipkan di posisi 5' }));
   expect(ring().getByRole('button', { name: 'Ikan' })).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /Undo/ }));
   expect(ring().queryByRole('button', { name: 'Ikan' })).not.toBeInTheDocument();
@@ -192,7 +192,6 @@ test('Pindah memakai titik sisip dan Hapus membuang hiasan; Batal membatalkan mo
   await applyPink(user);
   await gotoHiasan(user, 'Bentuk');
   await user.click(screen.getByRole('button', { name: 'Ikan' }));
-  await user.click(screen.getByRole('button', { name: 'Sisipkan di posisi 5' }));
   const idx = () => items().findIndex(i => i.beadId === 'ikan');
   const start = idx();
   expect(start).toBeGreaterThanOrEqual(0);
@@ -235,7 +234,6 @@ test('alur lengkap: Isi pola, pasang Ikan, ketik NARA, Lanjut aktif saat pas', a
   await applyPink(user);
   await gotoHiasan(user, 'Bentuk');
   await user.click(screen.getByRole('button', { name: 'Ikan' }));
-  await user.click(screen.getByRole('button', { name: 'Sisipkan di posisi 5' }));
   await user.click(screen.getByRole('button', { name: 'Ketik nama' }));
   await user.type(screen.getByLabelText('Nama atau kata'), 'NARA');
   await user.click(screen.getByRole('button', { name: 'Masukkan' }));
@@ -283,4 +281,128 @@ test('Lihat 3D: lembar gelang 3D dengan desain yang sedang diedit; nonaktif bila
   expect(await within(dialog).findByTestId('gelang-3d')).toHaveTextContent(`${items().length} manik`);
   await user.click(within(dialog).getByRole('button', { name: 'Tutup' }));
   expect(screen.queryByRole('dialog', { name: 'Gelang 3D' })).not.toBeInTheDocument();
+});
+
+test('tap hiasan di baki langsung memasangnya di titik atas gelang dan membuka menunya', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  await gotoHiasan(user, 'Bentuk');
+  await user.click(tray().getByRole('button', { name: 'Ikan' }));
+  expect(ring().getByRole('button', { name: 'Ikan' })).toBeInTheDocument();
+  // posisinya di puncak cincin (y layar negatif = atas)
+  const ikan = layoutRing(useBuilder.getState().strands[0], getCatalog(), 100).find(p => p.beadId === 'ikan')!;
+  expect(ikan.y).toBeLessThan(-95);
+  const menu = screen.getByRole('group', { name: 'Menu Ikan' });
+  expect(within(menu).getByRole('button', { name: 'Pindah' })).toBeInTheDocument();
+});
+
+test('Kosongkan minta konfirmasi dulu', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  const before = items();
+  await user.click(screen.getByRole('button', { name: 'Kosongkan' }));
+  const dialog = screen.getByRole('dialog', { name: 'Kosongkan gelang?' });
+  await user.click(within(dialog).getByRole('button', { name: 'Tutup' }));
+  expect(items()).toEqual(before);
+  await user.click(screen.getByRole('button', { name: 'Kosongkan' }));
+  await user.click(within(screen.getByRole('dialog', { name: 'Kosongkan gelang?' })).getByRole('button', { name: 'Ya, kosongkan' }));
+  // kosong = tali polos tanpa manik
+  expect(items().every(i => i.beadId === 'tali')).toBe(true);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toHaveAccessibleDescription('Gelangnya masih kosong. Tambah manik dulu.');
+  expect(screen.getByRole('button', { name: 'Lihat 3D' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Kosongkan' })).toBeDisabled();
+});
+
+test('Tali kosong di baki Dasar mengganti manik jadi tali', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  await user.click(tray().getByRole('button', { name: 'Tali kosong' }));
+  expect(items()[0].beadId).toBe('tali');
+  expect(ring().getAllByRole('button', { name: 'Tali kosong' })).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toBeEnabled();
+});
+
+test('Isi pola dengan model Satu blok menyisakan tali kosong', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await user.click(screen.getByRole('button', { name: /Isi pola/ }));
+  const dialog = within(screen.getByRole('dialog'));
+  await user.click(dialog.getByRole('button', { name: /Satu blok/ }));
+  await user.click(dialog.getByRole('button', { name: 'Pink' }));
+  await user.click(dialog.getByRole('button', { name: 'Mutiara' }));
+  await user.click(dialog.getByRole('button', { name: 'Pakai' }));
+  expect(items().some(i => i.beadId === 'tali')).toBe(true);
+  expect(items().some(i => i.beadId === 'pink')).toBe(true);
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toBeEnabled();
+  // Isi pola berikutnya mulai dari model gelang sekarang.
+  await user.click(screen.getByRole('button', { name: /Isi pola/ }));
+  expect(within(screen.getByRole('dialog')).getByRole('button', { name: /Satu blok/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Lanjut nonaktif menjelaskan alasannya', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toHaveAccessibleDescription('Gelangnya masih kosong. Tambah manik dulu.');
+  act(() => useBuilder.getState().dispatch({
+    type: 'start', mode: 'single', source: { kind: 'nol' },
+    strand: { cordId: 'senar', wristCm: 16, items: [{ uid: 'p1', beadId: 'pink' }, { uid: 'p2', beadId: 'pink' }] },
+  }));
+  expect(screen.getByRole('button', { name: 'Lanjut' })).toHaveAccessibleDescription('Panjang gelang belum pas. Isi pola atau tambah manik dulu.');
+  await applyPink(user);
+  expect(screen.getByRole('button', { name: 'Lanjut' })).not.toHaveAccessibleDescription();
+});
+
+test('editor punya judul halaman untuk pembaca layar', () => {
+  startEmpty();
+  render(<EditorClient />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Rakit gelang' })).toBeInTheDocument();
+});
+
+test('hiasan bisa ditahan lalu diseret ke bawah gelang', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  await gotoHiasan(user, 'Bentuk');
+  await user.click(tray().getByRole('button', { name: 'Ikan' }));
+  const group = screen.getByRole('group', { name: 'Pratinjau gelang' });
+  const btn = ring().getByRole('button', { name: 'Ikan' });
+  const x = parseFloat(btn.style.left), y = parseFloat(btn.style.top);
+  const c = parseFloat(group.style.width) / 2; // jsdom: kotak di (0,0), pusat = setengah ukuran
+  const r = Math.hypot(x - c, y - c);
+  fireEvent.pointerDown(group, { clientX: x, clientY: y, pointerId: 1 });
+  fireEvent.pointerMove(group, { clientX: c + 5, clientY: c + r, pointerId: 1 });
+  fireEvent.pointerUp(group, { clientX: c + 5, clientY: c + r, pointerId: 1 });
+  const ikan = layoutRing(useBuilder.getState().strands[0], getCatalog(), 100).find(p => p.beadId === 'ikan')!;
+  expect(ikan.y).toBeGreaterThan(95); // sekarang di bawah
+  expect(screen.getByRole('group', { name: 'Menu Ikan' })).toBeInTheDocument();
+});
+
+test('hiasan yang diseret ke tengah bawah pas di tengah', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  await applyPink(user);
+  await gotoHiasan(user, 'Charm');
+  await user.click(tray().getByRole('button', { name: 'Hati' }));
+  const group = screen.getByRole('group', { name: 'Pratinjau gelang' });
+  const btn = ring().getByRole('button', { name: 'Hati' });
+  const x = parseFloat(btn.style.left), y = parseFloat(btn.style.top);
+  const c = parseFloat(group.style.width) / 2;
+  const r = Math.hypot(x - c, y - c);
+  fireEvent.pointerDown(group, { clientX: x, clientY: y, pointerId: 1 });
+  fireEvent.pointerMove(group, { clientX: c - 2, clientY: c + r, pointerId: 1 }); // sedikit kiri dari tengah
+  fireEvent.pointerUp(group, { clientX: c - 2, clientY: c + r, pointerId: 1 });
+  const hati = layoutRing(useBuilder.getState().strands[0], getCatalog(), 100).find(p => p.beadId === 'hati')!;
+  expect(hati.x).toBeCloseTo(0, 1);
+  expect(hati.y).toBeCloseTo(100, 1);
 });

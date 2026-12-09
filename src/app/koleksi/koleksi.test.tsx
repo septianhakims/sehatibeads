@@ -33,7 +33,7 @@ test('/koleksi: judul, label, dan satu kartu per produk (couple ikut di daftar)'
   render(<KoleksiClient />);
   expect(screen.getByRole('heading', { level: 1, name: 'Koleksi' })).toBeInTheDocument();
   expect(screen.getAllByText('Special made by Sehati Beads').length).toBeGreaterThan(1);
-  expect(screen.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(
+  expect(within(screen.getByRole('main')).getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(
     catalog.collections.map(c => `/koleksi/${c.slug}`),
   );
   expect(screen.getAllByText('Couple')).toHaveLength(1);

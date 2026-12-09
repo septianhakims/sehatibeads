@@ -1,12 +1,12 @@
-import { findBead, makeUid } from '@/catalog';
+import { findBead, isTali, makeUid } from '@/catalog';
 import type { Catalog, Strand, StrandItem } from '@/catalog';
 import { lengthStatus } from './length';
 
 const MAX_ITERATIONS = 500;
 
-// Manik dasar pertama yang tersedia menurut urutan katalog.
+// Manik dasar berwarna pertama yang tersedia menurut urutan katalog (bukan tali kosong).
 export function firstAvailableBase(catalog: Catalog) {
-  return catalog.beads.find(b => b.layer === 'dasar' && b.available);
+  return catalog.beads.find(b => b.layer === 'dasar' && !isTali(b) && b.available);
 }
 
 function distanceToTarget(strand: Strand, catalog: Catalog): number {
@@ -15,6 +15,8 @@ function distanceToTarget(strand: Strand, catalog: Catalog): number {
 }
 
 // Menyesuaikan jumlah manik dasar sampai panjang pas. Hiasan tidak disentuh.
+// Gelang yang punya tali kosong: tali yang ditambah atau dikurangi dulu, jadi jumlah manik tetap.
+// Manik baru dikurangi kalau talinya sudah habis.
 export function resizeBase(strand: Strand, catalog: Catalog): Strand {
   let current: Strand = { ...strand, items: [...strand.items] };
   let prev: Strand | null = null;
@@ -34,10 +36,15 @@ export function resizeBase(strand: Strand, catalog: Catalog): Strand {
       single = true;
     }
 
-    const baseIdx: number[] = [];
+    const allBase: number[] = [];
+    const taliIdx: number[] = [];
     current.items.forEach((it, i) => {
-      if (findBead(catalog, it.beadId).layer === 'dasar') baseIdx.push(i);
+      const b = findBead(catalog, it.beadId);
+      if (b.layer !== 'dasar') return;
+      allBase.push(i);
+      if (isTali(b)) taliIdx.push(i);
     });
+    const baseIdx = taliIdx.length > 0 ? taliIdx : allBase;
 
     let w: number;
     let fallbackId: string | null = null;

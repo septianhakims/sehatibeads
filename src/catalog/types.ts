@@ -1,5 +1,6 @@
 export type BeadLayer = 'dasar' | 'hiasan';
-export type BeadCategory = 'manik' | 'huruf' | 'charm' | 'bentuk';
+// 'tali' = potongan tali kosong tanpa manik (lapis dasar); dipakai untuk gelang yang tidak penuh manik.
+export type BeadCategory = 'manik' | 'huruf' | 'charm' | 'bentuk' | 'tali';
 export interface Bead {
   id: string; name: string; layer: BeadLayer; category: BeadCategory;
   widthMm: number; image: string; tone: string;      // tone = hex untuk tampilan kecil

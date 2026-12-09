@@ -8,7 +8,7 @@ import { ERROR_TEXT, checkWord } from '@/bracelet/hiasan';
 import { suggestDesigns } from '@/bracelet/suggest';
 import type { Vibe } from '@/bracelet/suggest';
 import { useBuilder } from '@/builder/store';
-import { getCatalog, isValidWristCm } from '@/catalog';
+import { colorBeads, getCatalog, isValidWristCm } from '@/catalog';
 import type { Strand } from '@/catalog';
 
 const VIBES: { id: Vibe; label: string }[] = [
@@ -60,7 +60,7 @@ export default function BantuClient() {
   const setFavorite = (id: string) => { setFavoriteRaw(id); setShown(undefined); };
   const setName = (v: string) => { setNameRaw(v); setShown(undefined); };
 
-  const dasar = useMemo(() => catalog.beads.filter(b => b.layer === 'dasar' && b.available), [catalog]);
+  const dasar = useMemo(() => colorBeads(catalog).filter(b => b.available), [catalog]);
 
   if (!valid) return null;
 

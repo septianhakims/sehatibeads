@@ -28,6 +28,7 @@ export default function EditorClient() {
   if (!mounted || !strand || koleksiSlug !== undefined) return null;
   return (
     <Shell>
+      <h1 className="sr-only">Rakit gelang</h1>
       {couple && <CoupleTabs />}
       <div role={couple ? 'tabpanel' : undefined} id={couple ? PANEL_ID : undefined} aria-labelledby={couple ? TAB_IDS[active] : undefined}>
         <EditorBody key={active} strand={strand} />
