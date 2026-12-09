@@ -7,10 +7,12 @@ import { getCatalog } from '@/catalog';
 import { useBuilder } from '@/builder/store';
 import { useRequireStrands } from '@/builder/useRequireStrands';
 import { encodeDesign } from '@/order/share';
+import { useShortLink } from '@/order/useShortLink';
 import { beadCount, orderMessage, strandLine, whatsappLink } from '@/order/whatsapp';
 
-// Pesan langsung lewat WhatsApp, tanpa database dan keranjang dulu. [Keputusan pemilik 2026-12-09]
-// Desain ikut di link /desain#… di dalam pesan, jadi admin bisa melihat urutan maniknya.
+// Pesan langsung lewat WhatsApp, tanpa keranjang dulu. [Keputusan pemilik 2026-12-09]
+// Desain ikut sebagai link di dalam pesan, jadi admin bisa melihat urutan maniknya: link pendek /d/<id>
+// begitu tersimpan, atau link panjang /desain#… (desain utuh di link) kalau penyimpanan gagal atau belum selesai.
 export default function SiapClient() {
   const ready = useRequireStrands();
   const mode = useBuilder(s => s.mode);
@@ -18,8 +20,10 @@ export default function SiapClient() {
   const card = useBuilder(s => s.card);
   const source = useBuilder(s => s.source);
   const catalog = getCatalog();
+  const kode = ready ? encodeDesign({ strands, card: card.kind }) : null;
+  const shortUrl = useShortLink(kode);
   if (!ready) return null;
-  const designUrl = `${window.location.origin}/desain#${encodeDesign({ strands, card: card.kind })}`;
+  const designUrl = shortUrl ?? `${window.location.origin}/desain#${kode}`;
   const wa = whatsappLink(orderMessage({ mode, strands, card, source }, catalog, designUrl));
 
   return (

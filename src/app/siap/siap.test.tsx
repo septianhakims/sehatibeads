@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { initialState } from '@/builder/reducer';
 import type { BuilderState } from '@/builder/reducer';
@@ -19,12 +19,21 @@ const strand = getCatalog().collections[0].strand;
 const begin = (source: BuilderState['source']) =>
   useBuilder.getState().dispatch({ type: 'start', mode: 'single', strand, source });
 
+// Default: simpan link pendek gagal (offline), jadi pesan memakai link panjang /desain#….
+const fetchMock = vi.fn();
+const savedAs = (id: string) => fetchMock.mockResolvedValue({ ok: true, json: async () => ({ id }) });
+
 beforeEach(() => {
+  fetchMock.mockReset();
+  fetchMock.mockRejectedValue(new Error('offline'));
+  vi.stubGlobal('fetch', fetchMock);
   push.mockReset();
   replace.mockReset();
   sessionStorage.clear();
   useBuilder.setState(initialState);
 });
+
+afterEach(() => { vi.unstubAllGlobals(); });
 
 test('/siap: pesanan koleksi menaut Kembali ke produk, tanpa Ubah desain', () => {
   begin({ kind: 'koleksi', slug: 'peony' });
@@ -70,4 +79,34 @@ test('/siap: jumlah manik tidak menghitung tali kosong', () => {
   render(<SiapClient />);
   const beads = s.items.filter(i => i.beadId !== 'tali').length;
   expect(screen.getByText(`Tali senar elastis · 16 cm · Satu blok · ${beads} manik`)).toBeInTheDocument();
+});
+
+test('/siap: begitu desain tersimpan, pesan WhatsApp memakai link pendek /d/<id>', async () => {
+  savedAs('x7k2qp9a');
+  begin({ kind: 'koleksi', slug: 'peony' });
+  render(<SiapClient />);
+  await waitFor(() => expect(waText()).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/d\/x7k2qp9a$/));
+  expect(waText()).not.toContain('/desain#');
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe('/api/desain');
+  expect(init.method).toBe('POST');
+  expect(JSON.parse(init.body).kode).toMatch(/^1!b!senar,16,/);
+});
+
+test('/siap: server menolak simpan, pesan tetap memakai link panjang', async () => {
+  fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: 'x' }) });
+  begin({ kind: 'nol' });
+  render(<SiapClient />);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  await new Promise(r => setTimeout(r, 0));
+  expect(waText()).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/desain#1!b!/);
+});
+
+test('/siap: id balasan yang tidak wajar diabaikan', async () => {
+  savedAs('../../evil');
+  begin({ kind: 'nol' });
+  render(<SiapClient />);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  await new Promise(r => setTimeout(r, 0));
+  expect(waText()).toContain('/desain#');
 });

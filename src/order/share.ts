@@ -1,7 +1,8 @@
 import type { Catalog, Strand } from '@/catalog';
 
-// Desain yang dikirim lewat link WhatsApp, tanpa database. [Keputusan pemilik 2026-12-09]
-// Seluruh desain dikodekan di bagian # link /desain, jadi tidak pernah terkirim ke server.
+// Desain yang dikirim lewat link WhatsApp. [Keputusan pemilik 2026-12-09]
+// Seluruh desain dikodekan jadi satu teks: di bagian # link panjang /desain (tidak terkirim ke server),
+// atau disimpan di database untuk link pendek /d/<id> (lihat store.ts).
 export interface SharedDesign { strands: Strand[]; card: 'biasa' | 'foto'; }
 
 export type DecodeResult = { ok: true; design: SharedDesign } | { ok: false; reason: string };

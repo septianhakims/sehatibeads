@@ -229,11 +229,19 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 
 ### 7.8 Desain siap, keranjang, dan pesan
 
-**[Keputusan pemilik, 2026-12-09] Tahap pertama: pesan langsung lewat WhatsApp, tanpa database.** Alur lengkap di bawah (kode desain, keranjang, kode pesanan, halaman pesanan dengan foto kartu) ditunda.
+**[Keputusan pemilik, 2026-12-09] Tahap pertama: pesan langsung lewat WhatsApp, tanpa keranjang.** Alur lengkap di bawah (kode desain, keranjang, kode pesanan, halaman pesanan dengan foto kartu) ditunda.
 - Layar "Desainmu siap" punya tombol **"Pesan via WhatsApp"** yang membuka chat ke nomor admin (`src/order/config.ts`) dengan teks otomatis: asal desain (koleksi, inspirasi, Bantu aku pilih, atau rakit sendiri), tali, ukuran, model gelang kalau ada tali kosong, hiasan (huruf dibaca sebagai kata), jenis kartu, dan **link desain**.
 - **Link desain** (`/desain#…`) menyimpan seluruh desain di dalam link itu sendiri: tali, ukuran, urutan manik (deretan yang sama diringkas), dan jenis kartu. Bagian setelah `#` tidak pernah dikirim ke server. Hanya huruf kecil, angka, dan `- . , : !`, supaya link tidak rusak oleh format teks WhatsApp. Link yang rusak atau memakai manik yang sudah tidak ada di katalog ditolak dengan penjelasan.
 - Halaman **/desain** untuk admin berisi gambar gelang, **urutan manik bernomor** mulai dari simpul (tali kosong berurutan jadi satu baris tanpa nomor, dengan panjangnya), jumlah per jenis manik plus total tali kosong, dan pratinjau kartu biasa. Halaman ini tidak diindeks mesin pencari.
 - Kartu foto: fotonya tidak ikut di link. Pesan WhatsApp menulis "fotonya aku kirim di chat ini", dan layar "Desainmu siap" mengingatkan customer untuk mengirim foto di chat.
+
+**[Keputusan pemilik, 2026-12-09] Link pendek.** Link `/desain#…` terlalu panjang di chat, jadi pesan WhatsApp memakai **link pendek** `/d/<id>` (contoh `/d/x7k2qp9a`).
+- Layar "Desainmu siap" mengirim kode desain ke `POST /api/desain`. Server mengecek kodenya bisa dibaca halaman admin, lalu menyimpannya di satu tabel Supabase `desain` (`id`, `kode`, `dibuat`). Tabelnya memakai row level security tanpa policy, jadi hanya kunci rahasia server yang bisa membaca dan menulis.
+- `id` = 8 huruf/angka dari SHA-256 kode desainnya. Desain yang sama selalu dapat id yang sama, jadi menyimpan ulang tidak menambah baris. Kalau id ternyata sudah dipakai desain lain, server menolak dan halaman memakai link panjang.
+- Link panjang `/desain#…` tetap ada sebagai **cadangan**: dipakai selama link pendek belum jadi, dan kalau Supabase belum diatur atau gagal. Pesanan tidak pernah terhambat oleh database.
+- Halaman `/d/<id>` menampilkan isi yang sama dengan `/desain` (tidak diindeks). id yang tidak ada menampilkan halaman tidak ditemukan.
+- **Gambar pratinjau link** (`opengraph-image`, 1200×630): gelang digambar dari warna manik (liontin hati dan bintang sesuai bentuknya, huruf sebagai kotak berhuruf), plus tali, ukuran, model, dan jumlah manik. Gambar manik `.webp` tidak didukung pembuat gambar ini. WhatsApp menampilkan gambar ini di bawah link; `wa.me` sendiri tetap tidak bisa melampirkan gambar.
+- Pengaturan: `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (atau `SUPABASE_SECRET_KEY` format baru) di environment variables Vercel, tidak berawalan `NEXT_PUBLIC_`. SQL tabelnya ada di komentar `src/order/store.ts`.
 - Satu gelang (atau satu paket couple) per pesan. Keranjang untuk beberapa gelang sekaligus menyusul.
 - Harga dan ongkir tetap dikonfirmasi admin di chat.
 
