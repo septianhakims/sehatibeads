@@ -241,7 +241,7 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 - Link panjang `/desain#…` tetap ada sebagai **cadangan**: dipakai selama link pendek belum jadi, dan kalau Supabase belum diatur atau gagal. Pesanan tidak pernah terhambat oleh database.
 - Halaman `/d/<id>` menampilkan isi yang sama dengan `/desain` (tidak diindeks). id yang tidak ada menampilkan halaman tidak ditemukan.
 - **Gambar pratinjau link** (`opengraph-image`, 1200×630): gelang digambar dari warna manik (liontin hati dan bintang sesuai bentuknya, huruf sebagai kotak berhuruf), plus tali, ukuran, model, dan jumlah manik. Gambar manik `.webp` tidak didukung pembuat gambar ini. WhatsApp menampilkan gambar ini di bawah link; `wa.me` sendiri tetap tidak bisa melampirkan gambar.
-- Pengaturan: `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (atau `SUPABASE_SECRET_KEY` format baru) di environment variables Vercel, tidak berawalan `NEXT_PUBLIC_`. SQL tabelnya ada di komentar `src/order/store.ts`.
+- Pengaturan: `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (atau `SUPABASE_SECRET_KEY` format baru) di environment variables Vercel, tidak berawalan `NEXT_PUBLIC_`. SQL tabelnya, termasuk `grant select, insert … to service_role` yang wajib di project Supabase baru, ada di komentar `src/order/store.ts`. `SUPABASE_URL` diisi Project URL saja, tanpa `/rest/v1`. Aktif di production sejak 2026-12-10.
 - Satu gelang (atau satu paket couple) per pesan. Keranjang untuk beberapa gelang sekaligus menyusul.
 - Harga dan ongkir tetap dikonfirmasi admin di chat.
 

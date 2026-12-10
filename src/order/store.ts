@@ -3,6 +3,8 @@ import { shortId } from './shortLink';
 // Penyimpanan kode desain untuk link pendek: satu tabel Supabase lewat REST (PostgREST), tanpa SDK.
 // Tabel:  create table public.desain (id text primary key, kode text not null, dibuat timestamptz not null default now());
 //         alter table public.desain enable row level security;   -- tanpa policy: hanya kunci rahasia server yang bisa baca/tulis
+//         grant select, insert on table public.desain to service_role;   -- project Supabase baru tidak memberi izin otomatis
+// SUPABASE_URL = Project URL saja (https://<ref>.supabase.co), bukan "API URL" yang berakhiran /rest/v1.
 // Kunci rahasia hanya dibaca di server (tidak berawalan NEXT_PUBLIC_), jadi tidak pernah ikut ke browser.
 
 export type StoreErrorKind = 'belum-diatur' | 'gagal' | 'bentrok';
