@@ -40,3 +40,15 @@ test('pesan couple: rincian dan hiasan per gelang', () => {
   expect(text).toContain('Gelang 2: Tali senar elastis · 16 cm');
   expect(text).toContain('Hiasan: Hati');
 });
+
+test('pesan menyebut total harga dan kode desain untuk dicocokkan dengan pesanan Shopee', () => {
+  const s = strandOf('senar', 16, ['pink', 'krem', 'hati', 'mutiara']);
+  const order = { mode: 'single' as const, strands: [s], card: { kind: 'biasa' as const }, source: { kind: 'nol' as const } };
+  const harga = { model: { penuh: 10000, blok: 10000, titik: 10000, jarak: 10000 }, hiasan: 3000, kartuFoto: 0 };
+  const text = orderMessage(order, cat, URL_DESAIN, { kodeDesain: 'X7K2QP9A', harga });
+  expect(text).toContain('Total: Rp13.000');
+  expect(text).toContain('Kode desain: X7K2QP9A');
+  const tanpaHarga = orderMessage(order, cat, URL_DESAIN, { harga: { ...harga, model: { ...harga.model, penuh: null } } });
+  expect(tanpaHarga).toContain('Harga: dikonfirmasi admin');
+  expect(tanpaHarga).not.toContain('Kode desain:');
+});

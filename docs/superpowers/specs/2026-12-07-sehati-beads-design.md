@@ -243,7 +243,15 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 - **Gambar pratinjau link** (`opengraph-image`, 1200×630): gelang digambar dari warna manik (liontin hati dan bintang sesuai bentuknya, huruf sebagai kotak berhuruf), plus tali, ukuran, model, dan jumlah manik. Gambar manik `.webp` tidak didukung pembuat gambar ini. WhatsApp menampilkan gambar ini di bawah link; `wa.me` sendiri tetap tidak bisa melampirkan gambar.
 - Pengaturan: `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` (atau `SUPABASE_SECRET_KEY` format baru) di environment variables Vercel, tidak berawalan `NEXT_PUBLIC_`. SQL tabelnya, termasuk `grant select, insert … to service_role` yang wajib di project Supabase baru, ada di komentar `src/order/store.ts`. `SUPABASE_URL` diisi Project URL saja, tanpa `/rest/v1`. Aktif di production sejak 2026-12-10.
 - Satu gelang (atau satu paket couple) per pesan. Keranjang untuk beberapa gelang sekaligus menyusul.
-- Harga dan ongkir tetap dikonfirmasi admin di chat.
+- ~~Harga dan ongkir tetap dikonfirmasi admin di chat.~~ Diganti oleh harga dan checkout Shopee di bawah.
+
+**[Keputusan pemilik, 2026-12-10] Harga dan checkout di Shopee.** Harga tampil di website, pembayaran lewat Shopee supaya pembeli dapat gratis ongkir.
+- **Aturan harga:** harga tetap per model gelang (Penuh manik, Satu blok, Tiga titik, Berjarak), ditambah biaya tiap hiasan. Huruf dihitung per huruf. Hiasan yang punya `priceIdr` sendiri di katalog memakai harganya. Couple = dua gelang dijumlah. Kartu foto bisa diberi biaya (sekarang 0). Koleksi yang punya `priceIdr` memakai harga koleksinya; yang belum, harganya dihitung dari desainnya.
+- Semua angka ada di satu file, `src/order/harga.ts`. **[Menunggu data]** Angka sekarang masih contoh (model Rp10.000, hiasan Rp3.000). Model yang harganya `null` membuat harga tampil "harga dikonfirmasi admin".
+- Harga tampil di kartu dan detail koleksi, di editor (baris "Harga gelang" atau "Harga sepasang" di atas tombol Lanjut), di layar "Desainmu siap" (rincian dan total), di pesan WhatsApp (`Total: Rp…` dan `Kode desain: …`), dan di halaman admin `/desain` dan `/d/<id>` (rincian dan total harga). Ongkir dan promo gratis ongkir mengikuti Shopee.
+- **Dua langkah setara di layar "Desainmu siap":** (1) **Konfirmasi desain** lewat WhatsApp, (2) **Checkout di Shopee**. **[Usulan Claude, disetujui 2026-12-10]** Gerbang lunak: sebelum tombol WhatsApp diketuk, tombol WhatsApp yang utama dan tombol Shopee bergaris dengan catatan "Checkout setelah admin oke di WhatsApp ya." Setelah WhatsApp diketuk (diingat di `sessionStorage` per desain), tombol Shopee jadi utama.
+- **Kode desain** = id link pendek dalam huruf besar (contoh `X7K2QP9A`). Pembeli menyalinnya ke catatan pesanan Shopee supaya admin bisa mencocokkan pesanan Shopee dengan desain. `/d/<id>` menerima huruf besar maupun kecil. Kalau link pendek gagal dibuat, pembeli diminta menulis nomor WhatsApp-nya di catatan pesanan.
+- Link toko ada di `SHOPEE_URL` (`src/order/config.ts`). **[Menunggu data]** Selama masih `null`, layar menulis "Link toko Shopee menyusul." Struktur varian listing Shopee (satu varian per harga?) juga menunggu pemilik.
 
 **[Keputusan pemilik]** Satu pesanan bisa berisi lebih dari satu gelang. Pacar pemilik sudah sering mendapat pembeli yang membeli beberapa gelang sekaligus.
 
@@ -314,7 +322,7 @@ Alur:
 5. **Koleksi siap pakai:** daftar desain awal beserta nama dan harga.
 6. **Pouch kemasan:** ukuran (lebar × tinggi) dan foto depan-belakang.
 7. **Nomor WhatsApp admin**: 0815-3540-0881, diterima 2026-12-09 dan disimpan di `src/order/config.ts`. **[Menunggu data]** Nama domain, kalau sudah dipilih.
-8. **Aturan harga.** Pemilik menundanya. Saat mockup, pemilik ditanya pilihan antara harga per manik atau harga paket ditambah biaya hiasan, dan belum memilih.
+8. **Aturan harga.** Diputuskan 2026-12-10: harga paket per model ditambah biaya per hiasan (lihat 7.8). **[Menunggu data]** Angka asli per model, biaya hiasan (dan pengecualiannya), harga couple kalau bukan dijumlah, biaya kartu foto, serta link toko dan struktur varian Shopee.
 
 ## 10. Keputusan untuk builder
 

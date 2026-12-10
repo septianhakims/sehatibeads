@@ -3,6 +3,9 @@ import type { Catalog, Strand } from '@/catalog';
 import { MODELS, guessModel } from '@/bracelet/pattern';
 import type { BuilderState } from '@/builder/reducer';
 import { ADMIN_WHATSAPP } from './config';
+import { HARGA } from './harga';
+import type { Harga } from './harga';
+import { orderQuote, rupiah } from './price';
 
 export function whatsappLink(text: string): string {
   return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
@@ -54,9 +57,11 @@ export function strandLine(strand: Strand, catalog: Catalog): string {
   return parts.join(' · ');
 }
 
-// Teks otomatis untuk chat admin. Harga dan ongkir dikonfirmasi admin di WhatsApp.
+// Teks otomatis untuk chat admin: konfirmasi desain di WhatsApp, checkout di Shopee. [Keputusan pemilik 2026-12-10]
+// Total harga dan kode desain dipakai admin untuk mencocokkan pesanan Shopee dengan desainnya.
 export function orderMessage(
   order: Pick<BuilderState, 'mode' | 'strands' | 'card' | 'source'>, catalog: Catalog, designUrl: string,
+  extra: { kodeDesain?: string; harga?: Harga } = {},
 ): string {
   const couple = order.strands.length > 1;
   const lines = [`Halo Sehati Beads! Aku mau pesan ${couple ? 'gelang couple' : 'gelang'} ini:`, sourceLabel(order.source, catalog)];
@@ -66,6 +71,9 @@ export function orderMessage(
     if (hiasan.length > 0) lines.push(`Hiasan: ${hiasan.join(', ')}`);
   });
   lines.push(order.card.kind === 'foto' ? 'Kartu foto (fotonya aku kirim di chat ini)' : 'Kartu biasa');
+  const quote = orderQuote(order, catalog, extra.harga ?? HARGA);
+  lines.push(quote ? `Total: ${rupiah(quote.total)}` : 'Harga: dikonfirmasi admin');
+  if (extra.kodeDesain) lines.push(`Kode desain: ${extra.kodeDesain}`);
   lines.push(`Lihat desain: ${designUrl}`);
   return lines.join('\n');
 }

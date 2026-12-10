@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import { getCatalog } from '@/catalog';
+import { collectionPrice, rupiah } from '@/order/price';
 import CollectionCard from './CollectionCard';
 
 const catalog = getCatalog();
@@ -24,7 +25,7 @@ test('kartu: label Special made by Sehati Beads, nama, harga, tautan detail', ()
   render(<CollectionCard design={design('peony')} catalog={catalog} />);
   expect(screen.getByText('Special made by Sehati Beads')).toBeInTheDocument();
   expect(screen.getByText('Peony')).toBeInTheDocument();
-  expect(screen.getByText('harga dikonfirmasi admin')).toBeInTheDocument();
+  expect(screen.getByText(rupiah(collectionPrice(design('peony'), catalog)!))).toBeInTheDocument();
   expect(screen.getByRole('link')).toHaveAttribute('href', '/koleksi/peony');
 });
 

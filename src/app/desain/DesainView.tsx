@@ -5,6 +5,7 @@ import BraceletView from '@/components/BraceletView';
 import CardPreview from '@/components/CardPreview';
 import { findBead, formatCm, getCatalog, isTali } from '@/catalog';
 import type { Bead, Catalog, Strand } from '@/catalog';
+import { orderQuote, rupiah } from '@/order/price';
 import { decodeDesign } from '@/order/share';
 import { beadCount, strandLine } from '@/order/whatsapp';
 
@@ -84,6 +85,8 @@ function PickList({ strand, catalog }: { strand: Strand; catalog: Catalog }) {
 export default function DesainView({ kode }: { kode: string }) {
   const catalog = getCatalog();
   const result = decodeDesign(kode, catalog);
+  // Link desain tidak membawa asal koleksi, jadi harga dihitung dari gelangnya (harga model + hiasan).
+  const quote = result.ok ? orderQuote({ strands: result.design.strands, card: { kind: result.design.card } }, catalog) : null;
 
   return (
     <Shell>
@@ -118,6 +121,27 @@ export default function DesainView({ kode }: { kode: string }) {
                 <p className="text-[15px] text-ink">Kartu foto: foto dari customer dikirim lewat chat WhatsApp.</p>
               ) : (
                 <CardPreview strands={result.design.strands} card={{ kind: 'biasa' }} catalog={catalog} />
+              )}
+            </section>
+            <section aria-labelledby="harga" className="flex flex-col gap-3">
+              <h2 id="harga" className="font-serif text-2xl font-semibold text-ink">Harga</h2>
+              {quote ? (
+                <>
+                  <ul aria-label="Rincian harga" className="flex flex-col gap-1 text-[15px] text-ink">
+                    {quote.lines.map((l, i) => (
+                      <li key={i} className="flex justify-between gap-3">
+                        <span>{l.label}</span>
+                        <span className="tabular-nums">{rupiah(l.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="flex justify-between gap-3 border-t border-ink/15 pt-2 text-ink">
+                    <span className="font-semibold">Total harga</span>
+                    <span className="font-semibold tabular-nums">{rupiah(quote.total)}</span>
+                  </p>
+                </>
+              ) : (
+                <p className="text-[15px] text-ink">Harga model ini belum ada di daftar harga, hitung manual dulu.</p>
               )}
             </section>
           </>

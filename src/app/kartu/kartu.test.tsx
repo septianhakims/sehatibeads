@@ -223,7 +223,7 @@ test('/siap menampilkan ringkasan', async () => {
   expect(screen.getByText(/Kartu biasa/)).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ubah desain' })).toHaveAttribute('href', '/rakit/editor');
-  expect(await screen.findByRole('link', { name: 'Pesan via WhatsApp' })).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: 'Kirim desain ke WhatsApp' })).toBeInTheDocument();
   vi.unstubAllGlobals();
 });
 

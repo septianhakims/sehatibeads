@@ -11,8 +11,8 @@ import { useBuilder } from '@/builder/store';
 import { getCatalog } from '@/catalog';
 import type { Catalog, CollectionDesign } from '@/catalog';
 import { designUnavailable } from '@/catalog/availability';
+import { collectionPrice, priceText } from '@/order/price';
 
-const rupiah = new Intl.NumberFormat('id-ID');
 const primary = 'min-h-12 w-full rounded-full bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-40';
 
 // Baris foto yang digeser; titik kecil menandai foto yang tampil.
@@ -75,7 +75,7 @@ export default function DetailClient({ design, catalog = getCatalog() }: { desig
           <h1 className="font-serif text-4xl font-semibold text-ink">{design.name}</h1>
           <p className="text-ink/80">{design.description}</p>
           <p className="font-semibold text-ink">
-            {design.priceIdr === null ? 'harga dikonfirmasi admin' : `Rp ${rupiah.format(design.priceIdr)}`}
+            {priceText(collectionPrice(design, catalog))}
           </p>
           {soldOut && <p className="text-sm font-semibold text-ink/60">sementara habis</p>}
         </div>

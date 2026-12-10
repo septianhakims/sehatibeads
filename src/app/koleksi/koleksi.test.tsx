@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
+import { collectionPrice, rupiah } from '@/order/price';
 import { hasUnavailableBead } from '@/catalog/availability';
 import { lengthStatus } from '@/bracelet/length';
 import { initialState } from '@/builder/reducer';
@@ -80,7 +81,7 @@ test('detail: nama, label, deskripsi, harga, ukuran bawaan; tanpa pilihan tali d
   expect(screen.getByRole('heading', { level: 1, name: 'Peony' })).toBeInTheDocument();
   expect(screen.getByText('Special made by Sehati Beads')).toBeInTheDocument();
   expect(screen.getByText(design('peony').description)).toBeInTheDocument();
-  expect(screen.getByText('harga dikonfirmasi admin')).toBeInTheDocument();
+  expect(screen.getByText(rupiah(collectionPrice(design('peony'), catalog)!))).toBeInTheDocument();
   expect(screen.getByRole('button', { name: '16 cm' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.queryByRole('button', { name: /Tali/ })).not.toBeInTheDocument();
   expect(screen.queryByText('Pilih tali')).not.toBeInTheDocument();

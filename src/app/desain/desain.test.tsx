@@ -20,6 +20,7 @@ test('/desain: gelang dari link, urutan manik bernomor, dan jumlah per jenis', (
   const pick = within(screen.getByRole('list', { name: 'Jumlah per jenis' })).getAllByRole('listitem').map(li => li.textContent);
   expect(pick).toEqual(['Pink×2', 'Hati×1', 'Mutiara×1', 'Tali kosong0,9 cm']);
   expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
+  expect(screen.getByText('Total harga').parentElement).toHaveTextContent('Total hargaRp13.000');
 });
 
 test('/desain: couple dengan kartu foto menampilkan dua gelang dan catatan foto', () => {

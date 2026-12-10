@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { initialState } from '@/builder/reducer';
@@ -7,6 +7,13 @@ import { useBuilder } from '@/builder/store';
 import { buildBase } from '@/bracelet/pattern';
 import { strandOf } from '@/bracelet/test-utils';
 import SiapClient from './SiapClient';
+
+// Link toko Shopee bisa diganti per tes (null = belum diisi pemilik).
+const toko = vi.hoisted(() => ({ shopee: 'https://shopee.co.id/sehatibeads' as string | null }));
+vi.mock('@/order/config', () => ({
+  ADMIN_WHATSAPP: '6281535400881',
+  get SHOPEE_URL() { return toko.shopee; },
+}));
 
 const push = vi.fn();
 const replace = vi.fn();
@@ -27,6 +34,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockRejectedValue(new Error('offline'));
   vi.stubGlobal('fetch', fetchMock);
+  toko.shopee = 'https://shopee.co.id/sehatibeads';
   push.mockReset();
   replace.mockReset();
   sessionStorage.clear();
@@ -50,7 +58,7 @@ test('/siap: desain rakitan tetap menaut Ubah desain ke editor', () => {
 });
 
 // Tombol WhatsApp baru jadi link setelah link pendek siap (atau gagal), jadi ditunggu dulu.
-const waLink = () => screen.findByRole('link', { name: 'Pesan via WhatsApp' });
+const waLink = () => screen.findByRole('link', { name: 'Kirim desain ke WhatsApp' });
 const waText = async () => {
   const href = (await waLink()).getAttribute('href') ?? '';
   expect(href.startsWith('https://wa.me/6281535400881?text=')).toBe(true);
@@ -114,7 +122,7 @@ test('/siap: selama link pendek belum siap, tombol terkunci dengan tulisan Menyi
   begin({ kind: 'nol' });
   render(<SiapClient />);
   expect(screen.getByRole('button', { name: /Menyiapkan pesan/ })).toBeDisabled();
-  expect(screen.queryByRole('link', { name: 'Pesan via WhatsApp' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Kirim desain ke WhatsApp' })).not.toBeInTheDocument();
 });
 
 test('/siap: 4 detik tanpa balasan, tombol aktif dengan link panjang', () => {
@@ -124,11 +132,75 @@ test('/siap: 4 detik tanpa balasan, tombol aktif dengan link panjang', () => {
     begin({ kind: 'nol' });
     render(<SiapClient />);
     act(() => { vi.advanceTimersByTime(3900); });
-    expect(screen.queryByRole('link', { name: 'Pesan via WhatsApp' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Kirim desain ke WhatsApp' })).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(200); });
-    const href = screen.getByRole('link', { name: 'Pesan via WhatsApp' }).getAttribute('href') ?? '';
+    const href = screen.getByRole('link', { name: 'Kirim desain ke WhatsApp' }).getAttribute('href') ?? '';
     expect(decodeURIComponent(href)).toContain('/desain#1!b!');
   } finally {
     vi.useRealTimers();
   }
+});
+
+// Gelang penuh manik dengan satu hiasan: Rp10.000 + Rp3.000 (harga contoh di src/order/harga.ts).
+const beginPriced = () => useBuilder.getState().dispatch({
+  type: 'start', mode: 'single', strand: strandOf('senar', 16, ['pink', 'krem', 'hati', 'mutiara']), source: { kind: 'nol' },
+});
+
+test('/siap: rincian harga dan total, juga di pesan WhatsApp', async () => {
+  beginPriced();
+  render(<SiapClient />);
+  const harga = screen.getByRole('list', { name: 'Rincian harga' });
+  expect(harga).toHaveTextContent('Penuh manikRp10.000');
+  expect(harga).toHaveTextContent('1 hiasanRp3.000');
+  expect(screen.getByText('Total').parentElement).toHaveTextContent('TotalRp13.000');
+  expect(await waText()).toContain('Total: Rp13.000');
+});
+
+test('/siap: dua langkah, konfirmasi desain di WhatsApp lalu checkout di Shopee dengan kode desain', async () => {
+  savedAs('x7k2qp9a');
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  beginPriced();
+  render(<SiapClient />);
+  expect(screen.getByRole('heading', { name: /Konfirmasi desain/ })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: /Checkout di Shopee/ })).toBeInTheDocument();
+  expect(await waText()).toContain('Kode desain: X7K2QP9A');
+  expect(screen.getByText('X7K2QP9A')).toBeInTheDocument();
+  expect(screen.getByText(/Pilih varian Rp13\.000/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Salin kode' }));
+  expect(writeText).toHaveBeenCalledWith('X7K2QP9A');
+  expect(await screen.findByRole('button', { name: 'Kode disalin' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Shopee/ })).toHaveAttribute('href', 'https://shopee.co.id/sehatibeads');
+});
+
+test('/siap: sebelum kirim WhatsApp diingatkan tunggu oke admin; sesudahnya Shopee jadi langkah utama, juga setelah halaman dibuka ulang', async () => {
+  beginPriced();
+  const { unmount } = render(<SiapClient />);
+  expect(screen.getByText('Checkout setelah admin oke di WhatsApp ya.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Buka Shopee' })).toBeInTheDocument();
+  const stop = (e: Event) => e.preventDefault(); // jsdom tidak bisa membuka WhatsApp
+  document.addEventListener('click', stop);
+  fireEvent.click(await waLink());
+  document.removeEventListener('click', stop);
+  expect(screen.queryByText('Checkout setelah admin oke di WhatsApp ya.')).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Checkout di Shopee' })).toBeInTheDocument();
+  unmount();
+  render(<SiapClient />);
+  expect(screen.getByRole('link', { name: 'Checkout di Shopee' })).toBeInTheDocument();
+});
+
+test('/siap: link pendek gagal, customer diminta menulis nomor WhatsApp di catatan Shopee', async () => {
+  beginPriced();
+  render(<SiapClient />);
+  await waLink();
+  expect(screen.getByText(/tulis nomor WhatsApp kamu di catatan pesanan/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Salin kode' })).not.toBeInTheDocument();
+});
+
+test('/siap: link toko Shopee belum diisi, tombol Shopee belum muncul', () => {
+  toko.shopee = null;
+  beginPriced();
+  render(<SiapClient />);
+  expect(screen.queryByRole('link', { name: /Shopee/ })).not.toBeInTheDocument();
+  expect(screen.getByText('Link toko Shopee menyusul.')).toBeInTheDocument();
 });

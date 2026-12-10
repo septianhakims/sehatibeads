@@ -2,9 +2,9 @@ import Link from 'next/link';
 import BraceletView from '@/components/BraceletView';
 import CollectionLabel, { CoupleChip } from '@/components/CollectionLabel';
 import { designUnavailable } from '@/catalog/availability';
+import { collectionPrice, priceText } from '@/order/price';
 import type { Catalog, CollectionDesign } from '@/catalog';
 
-const rupiah = new Intl.NumberFormat('id-ID');
 
 export default function CollectionCard({ design, catalog }: { design: CollectionDesign; catalog: Catalog }) {
   const soldOut = designUnavailable(design, catalog);
@@ -28,7 +28,7 @@ export default function CollectionCard({ design, catalog }: { design: Collection
         <span className="font-serif text-lg font-semibold leading-tight text-ink">{design.name}</span>{' '}
         {soldOut && <><span className="rounded-full bg-ink/5 px-3 py-0.5 text-xs font-semibold text-ink/60">sementara habis</span>{' '}</>}
         <span className="text-sm font-semibold text-ink">
-          {design.priceIdr === null ? 'harga dikonfirmasi admin' : `Rp ${rupiah.format(design.priceIdr)}`}
+          {priceText(collectionPrice(design, catalog))}
         </span>
       </span>
     </Link>

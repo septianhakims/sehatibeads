@@ -4,7 +4,7 @@ import DoorButton from '@/components/DoorButton';
 import CollectionCard from '@/components/CollectionCard';
 import { getCatalog } from '@/catalog';
 
-const STEPS = ['Pilih tali & ukuran', 'Rakit manik & hiasan', 'Pesan lewat WhatsApp'];
+const STEPS = ['Pilih tali & ukuran', 'Rakit manik & hiasan', 'Konfirmasi di WhatsApp, checkout di Shopee'];
 
 export default function Home() {
   const catalog = getCatalog();

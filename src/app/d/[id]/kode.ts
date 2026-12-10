@@ -16,6 +16,8 @@ async function cachedKode(id: string): Promise<string | null> {
 }
 
 // id yang bentuknya salah tidak pernah ke database (dan tidak memenuhi cache).
+// Huruf besar diterima: pembeli menulis kode desain kapital di catatan pesanan Shopee.
 export async function kodeFor(id: string): Promise<string | null> {
-  return isShortId(id) ? cachedKode(id) : null;
+  const lower = id.toLowerCase();
+  return isShortId(lower) ? cachedKode(lower) : null;
 }

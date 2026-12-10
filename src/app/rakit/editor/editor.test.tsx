@@ -406,3 +406,14 @@ test('hiasan yang diseret ke tengah bawah pas di tengah', async () => {
   expect(hati.x).toBeCloseTo(0, 1);
   expect(hati.y).toBeCloseTo(100, 1);
 });
+
+test('editor: harga gelang tampil dan ikut berubah saat hiasan ditambah', async () => {
+  const user = userEvent.setup();
+  startEmpty();
+  render(<EditorClient />);
+  expect(screen.queryByText('Harga gelang')).not.toBeInTheDocument();
+  await applyPink(user);
+  expect(screen.getByText('Harga gelang').parentElement).toHaveTextContent('Harga gelangRp10.000');
+  act(() => { useBuilder.getState().dispatch({ type: 'placeHiasan', beadId: 'hati', atIndex: 3 }); });
+  expect(screen.getByText('Harga gelang').parentElement).toHaveTextContent('Harga gelangRp13.000');
+});

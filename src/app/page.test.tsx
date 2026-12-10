@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import Home from './page';
 import CollectionCard from '@/components/CollectionCard';
 import { getCatalog } from '@/catalog';
+import { collectionPrice, rupiah } from '@/order/price';
 
 test('beranda menampilkan logo brand sebagai judul halaman', () => {
   render(<Home />);
@@ -23,7 +24,7 @@ test('menampilkan label dan cara kerja', () => {
   expect(screen.getByText('HANDMADE WITH LOVE')).toBeInTheDocument();
   expect(screen.getByText('Pilih tali & ukuran')).toBeInTheDocument();
   expect(screen.getByText('Rakit manik & hiasan')).toBeInTheDocument();
-  expect(screen.getByText('Pesan lewat WhatsApp')).toBeInTheDocument();
+  expect(screen.getByText('Konfirmasi di WhatsApp, checkout di Shopee')).toBeInTheDocument();
 });
 test('kartu koleksi menaut ke halaman koleksi', () => {
   render(<Home />);
@@ -33,7 +34,7 @@ test('nama tautan kartu koleksi = label, nama, harga (gelang dekoratif)', () => 
   const catalog = getCatalog();
   const peony = catalog.collections.find(c => c.slug === 'peony')!;
   render(<CollectionCard design={peony} catalog={catalog} />);
-  expect(screen.getByRole('link')).toHaveAccessibleName(`Special made by Sehati Beads ${peony.name} harga dikonfirmasi admin`);
+  expect(screen.getByRole('link')).toHaveAccessibleName(`Special made by Sehati Beads ${peony.name} ${rupiah(collectionPrice(peony, catalog)!)}`);
 });
 test('gelang di beranda dekoratif: satu-satunya gambar yang dibacakan adalah logo', () => {
   render(<Home />);
@@ -43,13 +44,14 @@ test('gelang di beranda dekoratif: satu-satunya gambar yang dibacakan adalah log
 describe('CollectionCard harga', () => {
   const catalog = getCatalog();
   const base = catalog.collections[0];
-  test('harga null tampil harga dikonfirmasi admin', () => {
-    render(<CollectionCard design={{ ...base, priceIdr: null }} catalog={catalog} />);
-    expect(screen.getByText('harga dikonfirmasi admin')).toBeInTheDocument();
+  test('harga null dihitung dari desainnya (harga model + hiasan)', () => {
+    const design = { ...base, priceIdr: null };
+    render(<CollectionCard design={design} catalog={catalog} />);
+    expect(screen.getByText(rupiah(collectionPrice(design, catalog)!))).toBeInTheDocument();
   });
   test('harga angka diformat rupiah', () => {
     render(<CollectionCard design={{ ...base, priceIdr: 85000 }} catalog={catalog} />);
-    expect(screen.getByText('Rp 85.000')).toBeInTheDocument();
+    expect(screen.getByText('Rp85.000')).toBeInTheDocument();
   });
 });
 

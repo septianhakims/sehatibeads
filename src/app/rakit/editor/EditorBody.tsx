@@ -19,6 +19,7 @@ import { topGapIndex } from '@/bracelet/layout';
 import { guessModel } from '@/bracelet/pattern';
 import { useBuilder } from '@/builder/store';
 import { findBead, getCatalog, hasBeads } from '@/catalog';
+import { orderQuote, rupiah } from '@/order/price';
 import type { Bead, Catalog, Strand } from '@/catalog';
 
 // three.js besar: baru diunduh saat customer menekan "Lihat 3D".
@@ -54,6 +55,10 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
   const allPas = useBuilder(s =>
     s.strands.every(x => lengthStatus(x, catalog).state === 'pas' && hasBeads(x, catalog)) && (s.mode !== 'couple' || s.strands.length === 2));
   const canUndo = useBuilder(s => s.history.length > 0);
+  // Harga berjalan (harga model + hiasan); muncul begitu semua gelang punya manik.
+  const total = useBuilder(s =>
+    s.strands.every(x => hasBeads(x, catalog)) ? orderQuote(s, catalog)?.total ?? null : null);
+  const couple = useBuilder(s => s.mode === 'couple');
   // Alasan Lanjut masih nonaktif, supaya pembeli tahu apa yang kurang.
   const lanjutHint = useBuilder(s => {
     if (s.mode === 'couple' && s.strands.length < 2) return 'Buat gelang pasangannya dulu.';
@@ -229,6 +234,12 @@ export default function EditorBody({ strand, catalog = getCatalog() }: { strand:
       />
 
       <div className="flex flex-col gap-2">
+        {total !== null && (
+          <p className="flex items-baseline justify-between px-1 text-ink">
+            <span className="text-sm text-ink/70">{couple ? 'Harga sepasang' : 'Harga gelang'}</span>
+            <span className="font-semibold">{rupiah(total)}</span>
+          </p>
+        )}
         <button
           type="button"
           disabled={!allPas}
