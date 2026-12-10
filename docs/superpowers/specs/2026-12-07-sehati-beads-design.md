@@ -214,6 +214,15 @@ Jalur ini untuk gelang rakitan sendiri. Couple dari koleksi memakai produk pasan
 
 ### 7.7 Animasi "sedang dikemas"
 
+**[Keputusan pemilik, 2026-12-10] Animasi 3D diganti video AI.** Pemilik membuat video baru (realistis, kamera diam): maid kecil menurunkan kartu putih polos yang digantung tali tipis ke pouch berdepan bening, tali diputus, lalu zip ditutup. Kartu biasa berisi gelang customer ditempel di atas kartu putih itu, jadi di akhir video gelang customer terlihat utuh di dalam pouch. Poin 3D di bawah tidak berlaku lagi, kecuali yang disebut di sini.
+- Video 8 detik, 768 × 1344, tanpa suara, dikompres ke H.264 (sekitar 780 KB) di `public/kemas/kemas.mp4`, dengan frame pertama sebagai poster (`kemas-awal.webp`).
+- Posisi kartu putih diukur per frame (24 fps) dari videonya dan disimpan di `src/kemas/video.ts`. **Kalau videonya diganti, ukur ulang.**
+- Kartu digambar dengan *multiply* di atas kartu putih: warnanya utuh, sedangkan tangan maid, tali, zip, dan kilap plastik yang ada di depannya tetap terlihat. Garis potong, takik, dan cincin lubang dari file desain kartu disembunyikan, jadi lubang yang tampak adalah lubang asli di video (tempat tali masuk).
+- Kartu putih di video sedikit lebih tinggi (416 × 433 px) daripada kartu asli. Sisa bawahnya diisi warna dasar kartu.
+- Tetap: hanya kartu biasa, penuh hanya untuk item pertama dalam satu kunjungan, tombol "Lewati", teks yang sama, jeda 1,2 detik setelah selesai lalu ke "Desainmu siap", dan "kurangi gerakan" langsung ke "Desainmu siap".
+- Video yang gagal dimuat atau ditolak diputar otomatis (misalnya mode hemat daya iPhone) langsung ke "Desainmu siap".
+- Video diunduh lebih dulu saat customer di langkah kartu (menggantikan pemuatan file 3D).
+
 **[Keputusan pemilik, 2026-12-09]** Video AI (opsi A) diganti animasi 3D yang dibuat kode (three.js). Video tangan sebelumnya ditunda karena gelangnya terlihat "kaya hantu".
 - Kartu biasa berisi gelang customer turun masuk **pouch zip**, zip menutup dari kiri ke kanan, lalu pouch berputar sekali memamerkan kilapnya.
 - Pouch meniru kemasan pemilik: pouch zip dengan lubang gantung bulat di atas. **Depan plastik bening** (kartu terlihat dari luar), **belakang holografik**.

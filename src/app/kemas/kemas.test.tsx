@@ -1,7 +1,6 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Strand } from '@/catalog';
 import { getCatalog } from '@/catalog';
 import { initialState } from '@/builder/reducer';
 import { useBuilder } from '@/builder/store';
@@ -14,15 +13,9 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// three.js tidak bisa jalan di jsdom: adegan 3D diganti tiruan yang bisa memicu "selesai" dan "tanpa WebGL".
-vi.mock('@/pack3d/PackScene', () => ({
-  PackScene: ({ strands, onDone, onUnsupported }: { strands: Strand[]; onDone?: () => void; onUnsupported?: () => void }) => (
-    <div data-testid="pack-scene" data-strands={strands.length}>
-      <button type="button" onClick={onDone}>tiruan-selesai</button>
-      <button type="button" onClick={onUnsupported}>tiruan-tanpa-webgl</button>
-    </div>
-  ),
-}));
+// jsdom tidak memutar video: play() ditiru, dan "selesai"/"gagal" dipicu lewat event video.
+const play = vi.hoisted(() => vi.fn<() => Promise<void>>());
+const video = () => document.querySelector('video');
 
 const CAPTION = 'Gelangmu sedang dikemas dengan cinta…';
 const strand = getCatalog().collections[0].strand;
@@ -33,6 +26,11 @@ const reduceMotion = (on: boolean) => {
 };
 
 beforeEach(() => {
+  play.mockReset();
+  play.mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(play);
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   sessionStorage.clear();
   useBuilder.setState({ ...initialState });
   push.mockReset();
@@ -41,23 +39,28 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-test('kunjungan pertama: animasi kemas 3D dengan teks dan tombol Lewati', async () => {
+test('kunjungan pertama: video kemas dengan kartu gelang customer, teks, dan tombol Lewati', async () => {
   start();
   render(<KemasClient />);
-  expect(await screen.findByTestId('pack-scene')).toHaveAttribute('data-strands', '1');
+  expect(video()).toHaveAttribute('src', '/kemas/kemas.mp4');
+  expect(video()!.muted).toBe(true);
+  expect(video()).toHaveAttribute('playsinline');
+  expect(screen.getAllByTestId('draped-strand')).toHaveLength(1);
+  await act(async () => {}); // play() dijalankan setelah render
+  expect(play).toHaveBeenCalled();
   expect(screen.getByText(CAPTION)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Lewati' })).toBeInTheDocument();
   expect(replace).not.toHaveBeenCalled();
 });
 
-test('animasi selesai: jeda sebentar, lalu /siap dan ditandai sudah dilihat', async () => {
+test('video selesai: jeda sebentar, lalu /siap dan ditandai sudah dilihat', async () => {
   start();
   render(<KemasClient />);
-  const doneButton = await screen.findByRole('button', { name: 'tiruan-selesai' });
   vi.useFakeTimers();
-  act(() => doneButton.click());
+  fireEvent.ended(video()!);
   expect(replace).not.toHaveBeenCalled();
   act(() => vi.advanceTimersByTime(END_PAUSE_MS));
   expect(replace).toHaveBeenCalledWith('/siap');
@@ -72,37 +75,54 @@ test('tombol Lewati membuka /siap dan menandai sudah dilihat', async () => {
   expect(sessionStorage.getItem(KEMAS_SEEN_KEY)).toBe('1');
 });
 
-test('browser tanpa WebGL: animasi dilewati, langsung /siap', async () => {
+test('video gagal dimuat: langsung /siap', () => {
   start();
   render(<KemasClient />);
-  await userEvent.click(await screen.findByRole('button', { name: 'tiruan-tanpa-webgl' }));
+  fireEvent.error(video()!);
   expect(replace).toHaveBeenCalledWith('/siap');
+});
+
+test('browser menolak memutar otomatis (mis. mode hemat daya iPhone): langsung /siap', async () => {
+  play.mockRejectedValue(new DOMException('ditolak', 'NotAllowedError'));
+  start();
+  render(<KemasClient />);
+  await act(async () => {});
+  expect(replace).toHaveBeenCalledWith('/siap');
+});
+
+test('play() terputus (mis. efek dijalankan ulang): video tidak dilewati', async () => {
+  play.mockRejectedValueOnce(new DOMException('terputus oleh pause()', 'AbortError'));
+  start();
+  render(<KemasClient />);
+  await act(async () => {});
+  expect(replace).not.toHaveBeenCalled();
+  expect(video()).not.toBeNull();
 });
 
 test('couple: kedua gelang ikut masuk pouch', async () => {
   useBuilder.getState().dispatch({ type: 'start', mode: 'couple', source: { kind: 'nol' }, strand, partner: strand });
   render(<KemasClient />);
-  expect(await screen.findByTestId('pack-scene')).toHaveAttribute('data-strands', '2');
+  expect(screen.getAllByTestId('draped-strand')).toHaveLength(2);
 });
 
-test('item berikutnya dalam kunjungan yang sama: transisi pita singkat, bukan animasi 3D', () => {
+test('item berikutnya dalam kunjungan yang sama: transisi pita singkat, bukan video', () => {
   vi.useFakeTimers();
   sessionStorage.setItem(KEMAS_SEEN_KEY, '1');
   start();
   render(<KemasClient />);
-  expect(screen.queryByTestId('pack-scene')).not.toBeInTheDocument();
+  expect(video()).toBeNull();
   expect(screen.getByText(CAPTION)).toBeInTheDocument();
   expect(replace).not.toHaveBeenCalledWith('/siap');
   act(() => vi.advanceTimersByTime(1600));
   expect(replace).toHaveBeenCalledWith('/siap');
 });
 
-test('kartu foto: belum ada desain 3D, langsung /siap', () => {
+test('kartu foto: video hanya untuk kartu biasa, langsung /siap', () => {
   start();
   useBuilder.getState().dispatch({ type: 'setCard', card: { kind: 'foto', photoUrl: 'blob:x' } });
   render(<KemasClient />);
   expect(replace).toHaveBeenCalledWith('/siap');
-  expect(screen.queryByTestId('pack-scene')).not.toBeInTheDocument();
+  expect(video()).toBeNull();
 });
 
 test('HP dengan "kurangi gerakan": animasi dilewati, langsung /siap', () => {
@@ -110,11 +130,11 @@ test('HP dengan "kurangi gerakan": animasi dilewati, langsung /siap', () => {
   start();
   render(<KemasClient />);
   expect(replace).toHaveBeenCalledWith('/siap');
-  expect(screen.queryByTestId('pack-scene')).not.toBeInTheDocument();
+  expect(video()).toBeNull();
 });
 
 test('tanpa gelang mengarahkan ke /rakit', () => {
   render(<KemasClient />);
   expect(replace).toHaveBeenCalledWith('/rakit');
-  expect(screen.queryByTestId('pack-scene')).not.toBeInTheDocument();
+  expect(video()).toBeNull();
 });

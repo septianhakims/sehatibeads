@@ -11,6 +11,7 @@ import { useBuilder } from '@/builder/store';
 import { useRequireStrands } from '@/builder/useRequireStrands';
 import type { CardChoice } from '@/builder/reducer';
 import { PHOTO_ACCEPT, PHOTO_TYPE_ERROR, acceptImageType, compressImage } from '@/card/image';
+import { preloadPackVideo } from '@/kemas/video';
 
 const MAX_TEXT = 24;
 const FRESH_CROP: Crop = { x: 0, y: 0, zoom: 1 };
@@ -27,9 +28,9 @@ export default function KartuClient() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
-  // Spec 7.7: animasi kemas 3D (/kemas) dimuat lebih dulu selagi customer di langkah kartu.
+  // Spec 7.7: video kemas (/kemas) diunduh lebih dulu selagi customer di langkah kartu.
   useEffect(() => {
-    if (ready && card.kind === 'biasa') void import('@/pack3d/PackScene');
+    if (ready && card.kind === 'biasa') preloadPackVideo();
   }, [ready, card.kind]);
 
   if (!ready) return null;

@@ -15,8 +15,6 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace }),
   useSearchParams: () => new URLSearchParams(),
 }));
-// Langkah kartu memuat animasi kemas 3D lebih dulu; three.js tidak bisa jalan di jsdom.
-vi.mock('@/pack3d/PackScene', () => ({ PackScene: () => null }));
 const compressImage = vi.hoisted(() => vi.fn());
 vi.mock('@/card/image', async orig => ({ ...(await orig<typeof import('@/card/image')>()), compressImage }));
 
@@ -58,6 +56,15 @@ test('teks kartu dibatasi 24 karakter', async () => {
   await user.type(screen.getByLabelText('Tulisan di kartu'), 'a'.repeat(30));
   expect(screen.getByLabelText('Tulisan di kartu')).toHaveValue('a'.repeat(24));
   expect(card().text).toHaveLength(24);
+});
+
+test('kartu biasa: video kemas diunduh lebih dulu selagi di langkah kartu', () => {
+  const fetchMock = vi.fn(() => Promise.resolve(new Response('')));
+  vi.stubGlobal('fetch', fetchMock);
+  startSingle();
+  render(<KartuClient />);
+  expect(fetchMock).toHaveBeenCalledWith('/kemas/kemas.mp4');
+  vi.unstubAllGlobals();
 });
 
 test('kartu biasa tidak meminta foto', async () => {
