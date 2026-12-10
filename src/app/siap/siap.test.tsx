@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { initialState } from '@/builder/reducer';
@@ -49,27 +49,29 @@ test('/siap: desain rakitan tetap menaut Ubah desain ke editor', () => {
   expect(screen.queryByRole('link', { name: 'Kembali ke produk' })).not.toBeInTheDocument();
 });
 
-const waText = () => {
-  const href = screen.getByRole('link', { name: 'Pesan via WhatsApp' }).getAttribute('href') ?? '';
+// Tombol WhatsApp baru jadi link setelah link pendek siap (atau gagal), jadi ditunggu dulu.
+const waLink = () => screen.findByRole('link', { name: 'Pesan via WhatsApp' });
+const waText = async () => {
+  const href = (await waLink()).getAttribute('href') ?? '';
   expect(href.startsWith('https://wa.me/6281535400881?text=')).toBe(true);
   return decodeURIComponent(href.split('?text=')[1]);
 };
 
-test('/siap: Pesan via WhatsApp membuka chat admin dengan rincian dan link desain', () => {
+test('/siap: Pesan via WhatsApp membuka chat admin dengan rincian dan link desain', async () => {
   begin({ kind: 'koleksi', slug: 'peony' });
   render(<SiapClient />);
-  const text = waText();
+  const text = await waText();
   expect(text).toContain('Koleksi "Peony"');
   expect(text).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/desain#1!b!senar,16,/);
-  expect(screen.getByRole('link', { name: 'Pesan via WhatsApp' })).toHaveAttribute('target', '_blank');
+  expect(await waLink()).toHaveAttribute('target', '_blank');
   expect(screen.queryByText(/Fitur ini menyusul/)).not.toBeInTheDocument();
 });
 
-test('/siap: kartu foto mengingatkan kirim fotonya di chat', () => {
+test('/siap: kartu foto mengingatkan kirim fotonya di chat', async () => {
   begin({ kind: 'nol' });
   useBuilder.getState().dispatch({ type: 'setCard', card: { kind: 'foto' } });
   render(<SiapClient />);
-  expect(waText()).toContain('Kartu foto (fotonya aku kirim di chat ini)');
+  expect(await waText()).toContain('Kartu foto (fotonya aku kirim di chat ini)');
   expect(screen.getByText(/kirim foto kartunya di chat/)).toBeInTheDocument();
 });
 
@@ -85,8 +87,8 @@ test('/siap: begitu desain tersimpan, pesan WhatsApp memakai link pendek /d/<id>
   savedAs('x7k2qp9a');
   begin({ kind: 'koleksi', slug: 'peony' });
   render(<SiapClient />);
-  await waitFor(() => expect(waText()).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/d\/x7k2qp9a$/));
-  expect(waText()).not.toContain('/desain#');
+  expect(await waText()).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/d\/x7k2qp9a$/);
+  expect(await waText()).not.toContain('/desain#');
   const [url, init] = fetchMock.mock.calls[0];
   expect(url).toBe('/api/desain');
   expect(init.method).toBe('POST');
@@ -97,16 +99,36 @@ test('/siap: server menolak simpan, pesan tetap memakai link panjang', async () 
   fetchMock.mockResolvedValue({ ok: false, json: async () => ({ error: 'x' }) });
   begin({ kind: 'nol' });
   render(<SiapClient />);
-  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-  await new Promise(r => setTimeout(r, 0));
-  expect(waText()).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/desain#1!b!/);
+  expect(await waText()).toMatch(/Lihat desain: http:\/\/localhost(:\d+)?\/desain#1!b!/);
 });
 
 test('/siap: id balasan yang tidak wajar diabaikan', async () => {
   savedAs('../../evil');
   begin({ kind: 'nol' });
   render(<SiapClient />);
-  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-  await new Promise(r => setTimeout(r, 0));
-  expect(waText()).toContain('/desain#');
+  expect(await waText()).toContain('/desain#');
+});
+
+test('/siap: selama link pendek belum siap, tombol terkunci dengan tulisan Menyiapkan pesan', () => {
+  fetchMock.mockReturnValue(new Promise(() => {}));
+  begin({ kind: 'nol' });
+  render(<SiapClient />);
+  expect(screen.getByRole('button', { name: /Menyiapkan pesan/ })).toBeDisabled();
+  expect(screen.queryByRole('link', { name: 'Pesan via WhatsApp' })).not.toBeInTheDocument();
+});
+
+test('/siap: 4 detik tanpa balasan, tombol aktif dengan link panjang', () => {
+  vi.useFakeTimers();
+  try {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    begin({ kind: 'nol' });
+    render(<SiapClient />);
+    act(() => { vi.advanceTimersByTime(3900); });
+    expect(screen.queryByRole('link', { name: 'Pesan via WhatsApp' })).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(200); });
+    const href = screen.getByRole('link', { name: 'Pesan via WhatsApp' }).getAttribute('href') ?? '';
+    expect(decodeURIComponent(href)).toContain('/desain#1!b!');
+  } finally {
+    vi.useRealTimers();
+  }
 });

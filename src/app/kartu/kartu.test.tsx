@@ -212,7 +212,8 @@ test('strand kosong mengarahkan ke /rakit', () => {
   expect(screen.queryByRole('button', { name: 'Selesai' })).not.toBeInTheDocument();
 });
 
-test('/siap menampilkan ringkasan', () => {
+test('/siap menampilkan ringkasan', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline'))); // link pendek gagal: tombol pakai link panjang
   startCouple();
   act(() => useBuilder.getState().dispatch({ type: 'setCard', card: { kind: 'biasa' } }));
   render(<SiapClient />);
@@ -222,7 +223,8 @@ test('/siap menampilkan ringkasan', () => {
   expect(screen.getByText(/Kartu biasa/)).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Pratinjau kartu' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ubah desain' })).toHaveAttribute('href', '/rakit/editor');
-  expect(screen.getByText(/WhatsApp/)).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: 'Pesan via WhatsApp' })).toBeInTheDocument();
+  vi.unstubAllGlobals();
 });
 
 test('/siap tanpa strand mengarahkan ke /rakit', () => {

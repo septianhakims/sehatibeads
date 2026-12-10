@@ -51,16 +51,19 @@ async function readKode(cfg: Config, id: string): Promise<string | null> {
   return rows[0]?.kode ?? null;
 }
 
-// Simpan kode (kalau belum ada) lalu baca balik: id yang sama untuk desain lain berarti bentrok,
+// Simpan kode (kalau belum ada). Desain baru selesai dalam satu request: Supabase membalas baris yang baru disimpan.
+// Balasan kosong = id sudah ada, jadi baca balik: id yang sama untuk desain lain berarti bentrok,
 // dan pemanggil kembali ke link panjang.
 export async function saveDesign(kode: string): Promise<string> {
   const cfg = config();
   const id = await shortId(kode);
-  await request(cfg, 'desain', {
+  const res = await request(cfg, 'desain', {
     method: 'POST',
-    headers: headers(cfg, { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }),
+    headers: headers(cfg, { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' }),
     body: JSON.stringify({ id, kode }),
   });
+  const inserted = (await res.json().catch(() => [])) as { kode?: string }[];
+  if (Array.isArray(inserted) && inserted[0]?.kode === kode) return id;
   const stored = await readKode(cfg, id);
   if (stored !== kode) throw new StoreError('bentrok', `id ${id} sudah dipakai desain lain`);
   return id;

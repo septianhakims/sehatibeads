@@ -14,7 +14,11 @@ const fakeFetch = vi.fn(async (input: string | URL | Request, init?: RequestInit
   calls.push({ url, init });
   if (init?.method === 'POST') {
     const { id, kode } = JSON.parse(String(init.body));
-    if (!rows.has(id)) rows.set(id, kode);
+    const fresh = !rows.has(id);
+    if (fresh) rows.set(id, kode);
+    // Seperti PostgREST: return=representation membalas baris yang benar-benar baru disimpan, [] kalau duplikat diabaikan.
+    const prefer = new Headers(init.headers).get('prefer') ?? '';
+    if (prefer.includes('return=representation')) return Response.json(fresh ? [{ kode }] : [], { status: 201 });
     return new Response(null, { status: 201 });
   }
   const id = new URL(url).searchParams.get('id')?.replace(/^eq\./, '') ?? '';
@@ -46,6 +50,12 @@ test('saveDesign menyimpan kode dan mengembalikan id pendeknya', async () => {
   expect(headers.get('apikey')).toBe('eyJhbGciOi.rahasia.tanda');
   expect(headers.get('authorization')).toBe('Bearer eyJhbGciOi.rahasia.tanda');
   expect(headers.get('prefer')).toContain('resolution=ignore-duplicates');
+});
+
+test('saveDesign desain baru cukup satu request ke Supabase', async () => {
+  await saveDesign(KODE);
+  expect(calls).toHaveLength(1);
+  expect(new Headers(calls[0].init!.headers).get('prefer')).toContain('return=representation');
 });
 
 test('saveDesign untuk desain yang sudah ada memakai id yang sama', async () => {
