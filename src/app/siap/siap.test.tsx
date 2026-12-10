@@ -8,6 +8,11 @@ import { buildBase } from '@/bracelet/pattern';
 import { strandOf } from '@/bracelet/test-utils';
 import SiapClient from './SiapClient';
 
+// Harga asli belum ada (HARGA.model null di production); tes memakai harga contoh pemilik.
+vi.mock('@/order/harga', () => ({
+  HARGA: { model: { penuh: 10000, blok: 10000, titik: 10000, jarak: 10000 }, hiasan: 3000, kartuFoto: 0 },
+}));
+
 // Link toko Shopee bisa diganti per tes (null = belum diisi pemilik).
 const toko = vi.hoisted(() => ({ shopee: 'https://shopee.co.id/sehatibeads' as string | null }));
 vi.mock('@/order/config', () => ({

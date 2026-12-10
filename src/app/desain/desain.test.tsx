@@ -5,6 +5,11 @@ import { strandOf } from '@/bracelet/test-utils';
 import { encodeDesign } from '@/order/share';
 import DesainClient from './DesainClient';
 
+// Harga asli belum ada (HARGA.model null di production); tes memakai harga contoh pemilik.
+vi.mock('@/order/harga', () => ({
+  HARGA: { model: { penuh: 10000, blok: 10000, titik: 10000, jarak: 10000 }, hiasan: 3000, kartuFoto: 0 },
+}));
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
 
 afterEach(() => { window.location.hash = ''; });

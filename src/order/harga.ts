@@ -10,9 +10,11 @@ export interface Harga {
   kartuFoto: number;
 }
 
-// CONTOH — ganti dengan harga asli dari pemilik. Angka penuh 10rb dan hiasan +3rb dari contoh pemilik (2026-12-10).
+// Harga model menunggu daftar harga asli dari pemilik [Keputusan pemilik 2026-12-10: harga contoh tidak tampil
+// di production]. Selama null, semua halaman menampilkan "harga dikonfirmasi admin".
+// Contoh dari pemilik untuk diuji: penuh 10rb, hiasan +3rb (tes memakai angka ini lewat vi.mock).
 export const HARGA: Harga = {
-  model: { penuh: 10000, blok: 10000, titik: 10000, jarak: 10000 },
+  model: { penuh: null, blok: null, titik: null, jarak: null },
   hiasan: 3000,
   kartuFoto: 0,
 };

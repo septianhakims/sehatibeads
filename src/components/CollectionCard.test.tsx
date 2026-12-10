@@ -1,8 +1,13 @@
 import { render, screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { collectionPrice, rupiah } from '@/order/price';
 import CollectionCard from './CollectionCard';
+
+// Harga asli belum ada (HARGA.model null di production); tes memakai harga contoh pemilik.
+vi.mock('@/order/harga', () => ({
+  HARGA: { model: { penuh: 10000, blok: 10000, titik: 10000, jarak: 10000 }, hiasan: 3000, kartuFoto: 0 },
+}));
 
 const catalog = getCatalog();
 const design = (slug: string) => catalog.collections.find(c => c.slug === slug)!;
