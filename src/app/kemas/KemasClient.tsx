@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Shell from '@/components/Shell';
 import { StitchArt } from '@/components/StitchArt';
@@ -14,6 +14,7 @@ export const END_PAUSE_MS = 1200; // jeda setelah video selesai (zip tertutup), 
 const TRANSITION_MS = 1500;
 const CAPTION = 'Gelangmu sedang dikemas dengan cinta…';
 
+const seenBefore = () => typeof window !== 'undefined' && sessionStorage.getItem(KEMAS_SEEN_KEY) === '1';
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,9 +26,16 @@ export default function KemasClient() {
   const ready = useRequireStrands();
   const strands = useBuilder(s => s.strands);
   const cardKind = useBuilder(s => s.card.kind);
-  const [seen] = useState(() => typeof window !== 'undefined' && sessionStorage.getItem(KEMAS_SEEN_KEY) === '1');
+  const [seen, setSeen] = useState(seenBefore);
   const [calm] = useState(prefersReducedMotion);
   const [finished, setFinished] = useState(false);
+  // Next 16 menyembunyikan halaman ini saat pindah ke /siap, bukan membuangnya. Kalau pembeli kembali lalu
+  // menekan Selesai lagi, halaman yang sama tampil dengan state lamanya. Saat disembunyikan, state dikembalikan
+  // ke awal kunjungan berikutnya: video sudah dilihat berarti cukup transisi pita.
+  useLayoutEffect(() => () => {
+    setSeen(seenBefore());
+    setFinished(false);
+  }, []);
   const direct = cardKind !== 'biasa' || calm;
 
   const done = useCallback(() => {

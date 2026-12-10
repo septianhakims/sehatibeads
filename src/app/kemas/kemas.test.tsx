@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Activity } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getCatalog } from '@/catalog';
 import { initialState } from '@/builder/reducer';
@@ -115,6 +116,40 @@ test('item berikutnya dalam kunjungan yang sama: transisi pita singkat, bukan vi
   expect(replace).not.toHaveBeenCalledWith('/siap');
   act(() => vi.advanceTimersByTime(1600));
   expect(replace).toHaveBeenCalledWith('/siap');
+});
+
+// Next 16 tidak membuang halaman saat pindah halaman: halaman disembunyikan dengan <Activity> dan
+// ditampilkan lagi dengan state lamanya. Tes ini meniru itu: sembunyikan, lalu tampilkan lagi.
+const kemasIn = (mode: 'visible' | 'hidden') => <Activity mode={mode}><KemasClient /></Activity>;
+
+test('dari /siap kembali lalu Selesai lagi: transisi pita singkat, bukan sisa video yang dipotong', () => {
+  vi.useFakeTimers();
+  start();
+  const { rerender } = render(kemasIn('visible'));
+  fireEvent.ended(video()!);
+  act(() => vi.advanceTimersByTime(END_PAUSE_MS));
+  expect(replace).toHaveBeenCalledWith('/siap');
+  replace.mockReset();
+  rerender(kemasIn('hidden'));
+  rerender(kemasIn('visible'));
+  expect(video()).toBeNull();
+  act(() => vi.advanceTimersByTime(END_PAUSE_MS));
+  expect(replace).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(400));
+  expect(replace).toHaveBeenCalledWith('/siap');
+});
+
+test('keluar saat video berjalan lalu masuk lagi: video diputar dari awal', async () => {
+  start();
+  const { rerender } = render(kemasIn('visible'));
+  await act(async () => {});
+  video()!.currentTime = 3;
+  rerender(kemasIn('hidden'));
+  play.mockClear();
+  rerender(kemasIn('visible'));
+  await act(async () => {});
+  expect(video()!.currentTime).toBe(0);
+  expect(play).toHaveBeenCalled();
 });
 
 test('kartu foto: video hanya untuk kartu biasa, langsung /siap', () => {

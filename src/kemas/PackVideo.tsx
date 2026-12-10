@@ -68,6 +68,8 @@ export function PackVideo({ strands, catalog, onDone, onUnsupported }: Props) {
     };
     if (useRvfc) handle = v.requestVideoFrameCallback(onFrame);
     else handle = requestAnimationFrame(onRaf);
+    // Halaman yang tampil lagi (Next 16 menyimpan halaman yang ditinggal) memutar video dari awal, bukan melanjutkan.
+    v.currentTime = 0;
     // AbortError = play() diputus pause() (mis. efek dijalankan ulang), bukan tanda browser menolak.
     Promise.resolve(v.play()).catch((e: unknown) => {
       if (!(e instanceof DOMException && e.name === 'AbortError')) unsupported.current?.();
